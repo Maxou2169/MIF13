@@ -1,6 +1,7 @@
 package fr.univlyon1.m1if.m1if13.users.service;
 
 import fr.univlyon1.m1if.m1if13.users.dto.LoginRequestDto;
+import fr.univlyon1.m1if.m1if13.users.exception.InvalidTokenException;
 import fr.univlyon1.m1if.m1if13.users.model.User;
 import fr.univlyon1.m1if.m1if13.users.dao.UserDao;
 import fr.univlyon1.m1if.m1if13.users.util.UserTokenProvider;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import javax.naming.AuthenticationException;
 import javax.naming.NameNotFoundException;
+import java.util.Date;
 
 /**
  * Méthodes de service du contrôleur d'opérations sur les utilisateurs.
@@ -45,5 +47,18 @@ public class UserOperationService {
         try {
             userDao.findOne(username).disconnect();
         } catch (NameNotFoundException ignored) {}
+    }
+
+    /**
+     * Retourne le code de réponse HTTP de la requête
+     * @param jwt
+     * @param origin
+     * @return true if the token is OK, an exception else
+     */
+    public boolean authenticate(String jwt, String origin) {
+        if (!this.userTokenProvider.validateToken(jwt, origin))
+            throw new InvalidTokenException();
+
+        return true;
     }
 }

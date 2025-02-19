@@ -69,7 +69,7 @@ public class UsersOperationsController {
      * Réalise la déconnexion.
      */
     @PostMapping("/logout")
-    public ResponseEntity<Void> login(@RequestAttribute("username") String username) {
+    public ResponseEntity<Void> logout(@RequestAttribute("username") String username) {
         userOperationService.logout(username);
         return ResponseEntity.noContent().build();
     }
@@ -82,7 +82,7 @@ public class UsersOperationsController {
      */
     @GetMapping(value = "/authenticate", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> authenticate(@RequestParam("jwt") String jwt, @RequestParam("origin") String origin) {
-        // TODO
-        return null;
+        userOperationService.authenticate(jwt, origin);
+        return ResponseEntity.noContent().build();
     }
 }

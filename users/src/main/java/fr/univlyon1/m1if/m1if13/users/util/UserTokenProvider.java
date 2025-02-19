@@ -1,5 +1,6 @@
 package fr.univlyon1.m1if.m1if13.users.util;
 
+import fr.univlyon1.m1if.m1if13.users.dao.UserDao;
 import fr.univlyon1.m1if.m1if13.users.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -18,13 +19,16 @@ import java.util.Map;
 public class UserTokenProvider {
     private static final String ISSUER_NAME = "m1if13-user-api";
     public static final String SPECIES_CLAIM_NAME = "species";
-    private static final String ORIGIN_CLAIM_NAME = "origin";
+    public static final String ORIGIN_CLAIM_NAME = "origin";
     private final SecretKey key = Jwts.SIG.HS512.key().build();
+
+    private final UserDao userDao;
 
     @Value("${jwt.expirationMs}")
     private int jwtExpirationMs;
 
-    public UserTokenProvider() {
+    public UserTokenProvider(UserDao userDao) {
+        this.userDao = userDao;
     }
 
     /**
@@ -146,6 +150,9 @@ public class UserTokenProvider {
                 jwt = jwt.substring(7);
                 String origin = extractClaim(jwt, ORIGIN_CLAIM_NAME, String.class);
                 if (validateToken(jwt, origin)) {
+                    if (!userDao.findOne(extractUsername(jwt)).isConnected())
+                        return false;
+                    
                     request.setAttribute("username", extractUsername(jwt));
                     return true;
                 }
