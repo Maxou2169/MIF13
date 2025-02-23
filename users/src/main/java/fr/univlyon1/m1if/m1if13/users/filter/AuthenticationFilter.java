@@ -38,6 +38,7 @@ public class AuthenticationFilter extends HttpFilter {
                 (url.startsWith("/users/") && request.getMethod().equals("DELETE")) ||
                 (url.equals("/login") && request.getMethod().equals("POST")) ||
                 (url.equals("/authenticate") && request.getMethod().equals("GET")) ||
+                (url.equals("/swagger-ui.html") || url.startsWith("/v3/api-docs") || url.startsWith("/swagger-ui/")) ||
                 userTokenProvider.isUserConnected(request)
         ) {
             chain.doFilter(request, response);

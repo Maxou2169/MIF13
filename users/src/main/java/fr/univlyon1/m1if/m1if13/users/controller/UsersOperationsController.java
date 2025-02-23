@@ -16,6 +16,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import javax.naming.AuthenticationException;
 import javax.naming.NameNotFoundException;
 
@@ -23,6 +28,7 @@ import javax.naming.NameNotFoundException;
  * Contrôleur d'opérations métier.
  */
 @Controller
+@Tag(name = "UsersOperationsController")
 public class UsersOperationsController {
 
     @Autowired
@@ -35,6 +41,12 @@ public class UsersOperationsController {
      * @param password Le password à vérifier.
      * @return Une ResponseEntity avec le JWT dans le header "Authorization" si le login s'est bien passé, et le code de statut approprié (204, 401 ou 404).
      */
+    @Operation(summary = "Authentification de l'utilisateur via un formulaire")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Authentification réussie"),
+        @ApiResponse(responseCode = "401", description = "Échec d'authentification"),
+        @ApiResponse(responseCode = "404", description = "Utilisateur inconnu")
+    })
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public ResponseEntity<Void> login(
             @RequestParam String login, @RequestHeader("Origin") String origin, @RequestParam String password, HttpServletResponse response) {
@@ -47,6 +59,12 @@ public class UsersOperationsController {
      * L'utilisateur doit avoir été créé préalablement et son login doit être présent dans le DAO.
      * @return Une ResponseEntity avec le JWT dans le header "Authorization" si le login s'est bien passé, et le code de statut approprié (204, 401 ou 404).
      */
+    @Operation(summary = "Authentification de l'utilisateur via un objet JSON")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Authentification réussie"),
+        @ApiResponse(responseCode = "401", description = "Échec d'authentification"),
+        @ApiResponse(responseCode = "404", description = "Utilisateur inconnu")
+    })
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> login(@RequestBody LoginRequestDto loginDto, @RequestHeader("Origin") String origin, HttpServletResponse response) {
         try {
@@ -68,6 +86,10 @@ public class UsersOperationsController {
     /**
      * Réalise la déconnexion.
      */
+    @Operation(summary = "Déconnexion de l'utilisateur")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Déconnexion réussie")
+    })
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestAttribute("username") String username) {
         userOperationService.logout(username);
