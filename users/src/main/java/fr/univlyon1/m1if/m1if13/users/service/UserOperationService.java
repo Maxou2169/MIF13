@@ -5,6 +5,7 @@ import fr.univlyon1.m1if.m1if13.users.exception.InvalidTokenException;
 import fr.univlyon1.m1if.m1if13.users.model.User;
 import fr.univlyon1.m1if.m1if13.users.dao.UserDao;
 import fr.univlyon1.m1if.m1if13.users.util.UserTokenProvider;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,8 +36,10 @@ public class UserOperationService {
         User user = userDao.findOne(dto.login());
         user.authenticate(dto.password());
 
-        String jwt = userTokenProvider.generateToken(user, origin);
-        response.setHeader("Authorization", "Bearer " + jwt);
+        response.setHeader("user", user.getLogin());
+
+        /*String jwt = userTokenProvider.generateToken(user, origin);
+        response.setHeader("Authorization", "Bearer " + jwt);*/
     }
 
     /**
