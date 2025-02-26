@@ -1,6 +1,7 @@
 package fr.univlyon1.m1if.m1if13.users.controller;
 
 import fr.univlyon1.m1if.m1if13.users.dto.LoginRequestDto;
+import fr.univlyon1.m1if.m1if13.users.exception.InvalidTokenException;
 import fr.univlyon1.m1if.m1if13.users.service.UserOperationService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,9 +103,23 @@ public class UsersOperationsController {
      * @param origin L'origine de la requête (pour la comparer avec celle du client, stockée dans le token JWT)
      * @return Une réponse vide avec un code de statut approprié (204, 400, 401).
      */
+    @Operation(summary = "Authentification de l'utilisateur")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "204", description = "Authentification réussie"),
+        @ApiResponse(responseCode = "400", description = "Token invalide"),
+        @ApiResponse(responseCode = "401", description = "Token expiré")
+    })
     @GetMapping(value = "/authenticate", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> authenticate(@RequestParam("jwt") String jwt, @RequestParam("origin") String origin) {
-        userOperationService.authenticate(jwt, origin);
-        return ResponseEntity.noContent().build();
+        try {
+            userOperationService.authenticate(jwt, origin);
+            return ResponseEntity.noContent().build();
+        } catch (InvalidTokenException e) {
+            return ResponseEntity.badRequest().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        
     }
 }

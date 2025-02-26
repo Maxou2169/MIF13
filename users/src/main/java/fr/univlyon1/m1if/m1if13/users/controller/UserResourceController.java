@@ -92,7 +92,9 @@ public class UserResourceController {
     public ResponseEntity<Void> deleteUser(@PathVariable String userId) {
         try {
             userResourceService.deleteUser(userId);
-        } catch (NameNotFoundException ignored) { }
-        return ResponseEntity.noContent().build();
+            return ResponseEntity.noContent().build();
+        } catch (NameNotFoundException e) { 
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilisateur " + userId + " inconnu.");
+        }
     }
 }
