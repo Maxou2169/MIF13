@@ -47,9 +47,8 @@ public class UserResourceService {
         return UserResponseDto.of(userDao.findOne(login));
     }
 
-    public void updateUser(String login, User user, String origin, HttpServletResponse response) {
+    public void updateUser(String login, User user, String origin) {
         userDao.update(login, user);
-        response.setHeader("user", user.getLogin());
         /*String token = userTokenProvider.generateToken(user, origin);
         response.addHeader("Authorization", "Bearer " + token);*/
     }

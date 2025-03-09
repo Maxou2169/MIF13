@@ -1,5 +1,10 @@
 package fr.univlyon1.m1if.m1if13.users.dto;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
+import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
+
 import fr.univlyon1.m1if.m1if13.users.model.Species;
 import fr.univlyon1.m1if.m1if13.users.model.User;
 
@@ -8,6 +13,7 @@ import fr.univlyon1.m1if.m1if13.users.model.User;
  * @param login Le login de l'utilisateur
  * @param species L'espèce de l'utilisateur
  */
+@JacksonXmlRootElement(localName = "user")
 public record UserResponseDto(String login, Species species) {
     public static UserResponseDto of(User user) {
         return new UserResponseDto(user.getLogin(), user.getSpecies());
