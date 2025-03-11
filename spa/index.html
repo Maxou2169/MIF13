@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="FR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPA Test</title>
+</head>
+<body>
+    <form id="loginToAPI">
+        <input id="username" type="text" placeholder="USername" />
+        <input id="password" type="password" placeholder="Password" />
+        <button onclick="loginToCas()">Envoyer au CAS</button>
+        <button id="continueButton" onclick="sendToApi()" style="display: hidden;">Continuer</button>
+    </form>
+    <span id="apiResult"></span>
+</body>
+<script src="index.js" defer></script>
+</html>
