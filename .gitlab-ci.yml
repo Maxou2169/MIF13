@@ -25,6 +25,7 @@ build_cas:
       - binaries_
 
   before_script:
+    - chmod +x ./cicd/setup-mvn-proxy.sh
     - ./cicd/setup-mvn-proxy.sh
     - mkdir binaries_ # For the artifacts 
   script:
