@@ -1,0 +1,30 @@
+{
+  "name": "game-express",
+  "version": "1.0.0",
+  "description": "The API of the Game in MIF13",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://forge.univ-lyon1.fr/lifapcd-ethan-maxence/mif-13"
+  },
+  "keywords": [
+    "game",
+    "thieves",
+    "cops",
+    "api"
+  ],
+  "author": "BANEGAS, Maxence & PEGEOT, Ethan",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.8.2",
+    "express": "^5.0.1",
+    "jwt-decode": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.10"
+  }
+}

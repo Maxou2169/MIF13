@@ -1,0 +1,128 @@
+variables:
+  PM2_APP_NAME: "app"
+
+cache:
+  key: "$CI_JOB_NAME"
+  paths:
+    # Must be within the repository under test hence we can't use the
+    # default ~/.m2
+    - .m2/repository
+
+
+stages:
+  - test
+  - build
+  - deploy
+
+build_cas:
+  stage: build
+  image: maven:3.9.8-eclipse-temurin-22 # docker image with Maven
+
+  artifacts:
+    name: "package-users-$CI_COMMIT_REF_NAME$"
+    expire_in: 30 minutes
+    paths:
+      - binaries_
+
+  before_script:
+    - chmod +x ./cicd/setup-mvn-proxy.sh
+    - ./cicd/setup-mvn-proxy.sh
+    - mkdir binaries_ # For the artifacts 
+  script:
+    - cd users
+    - mvn -DskipTests -Dcheckstyle.skip package
+    - cp target/users-0.0.1-SNAPSHOT.war ../binaries_/users.war
+  
+build_api:
+  stage: build
+  image: node # docker image with Maven
+
+  artifacts:
+    name: "package-api-$CI_COMMIT_REF_NAME$"
+    expire_in: 30 minutes
+    paths:
+      - binaries_
+
+  before_script:
+    - mkdir binaries_ # For the artifacts 
+  script:
+    - cd api
+    - cp -r . ../binaries_
+
+build_spa:
+  stage: build
+  image: node
+
+  artifacts:
+    name: "package-spa-$CI_COMMIT_REF_NAME$"
+    expire_in: 30 minutes
+    paths:
+      - binaries_
+
+  before_script:
+    - mkdir binaries_ # For the artifacts 
+  script:
+    - cd spa
+    - cp -r . ../binaries_
+
+
+deploy_cas:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk update && apk add openssh-client
+    - chmod 600 $SSH_PRIVATE_KEY
+  dependencies:
+  - build_cas
+  script:
+    - ls binaries_
+    - >
+      ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+        cd /opt/tomcat/webapps
+        rm -rf users users.war || true
+      "
+    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/users.war $SERVER_USER@$SERVER_IP:/opt/tomcat/webapps
+    # - >
+    #   ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+    #     systemctl restart tomcat
+    #   "
+
+deploy_api:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk update && apk add openssh-client
+    - chmod 600 $SSH_PRIVATE_KEY
+  dependencies:
+  - build_api
+  script:
+    - >
+      ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+        cd /opt/express
+        pm2 stop $PM2_APP_NAME
+        pm2 delete $PM2_APP_NAME
+        rm -rf ./*
+      "
+    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/* $SERVER_USER@$SERVER_IP:/opt/express
+    - >
+      ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+        cd /opt/express
+        npm i
+        pm2 start src/app.js
+      "
+
+deploy_spa:
+  stage: deploy
+  image: alpine:latest
+  before_script:
+    - apk update && apk add openssh-client
+    - chmod 600 $SSH_PRIVATE_KEY
+  dependencies:
+  - build_spa
+  script:
+    - >
+      ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+        cd /usr/share/nginx/html
+        rm -rf *
+      "
+    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/* $SERVER_USER@$SERVER_IP:/usr/share/nginx/html
