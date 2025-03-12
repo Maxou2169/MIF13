@@ -1,7 +1,8 @@
 const express = require('express')
 const jwtDecode = require('jwt-decode')
 const app = express()
-const port = 3000
+
+const PORT = 3000
 
 const CAS_URL = "https://localhost:8433/users"
 
@@ -20,6 +21,6 @@ app.get('/', async (req, res) => {
     res.send(`Bonjour ${jwtDecode.jwtDecode(token).sub}`)
 })
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`)
+app.listen(PORT, () => {
+  console.log(`Example app listening on port ${PORT}`)
 })
