@@ -51,7 +51,7 @@ build_api:
 
 build_spa:
   stage: build
-  image: node # docker image with Maven
+  image: node
 
   artifacts:
     name: "package-spa-$CI_COMMIT_REF_NAME$"
@@ -85,7 +85,7 @@ deploy_cas:
     - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/users.war $SERVER_USER@$SERVER_IP:/opt/tomcat/webapps
     - >
       ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
-        systemctl tomcat restart
+        systemctl restart tomcat
       "
 
 deploy_api:
@@ -105,9 +105,9 @@ deploy_api:
         rm -rf *
       "
     - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/* $SERVER_USER@$SERVER_IP:/opt/express
-    - >
-      ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
-        cd /opt/express
-        npm i
-        pm2 start src/app.js
-      "
+    # - >
+    #   ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+    #     cd /opt/express
+    #     npm i
+    #     pm2 start src/app.js
+    #   "
