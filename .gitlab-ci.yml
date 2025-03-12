@@ -22,7 +22,7 @@ build_cas:
     name: "package-users-$CI_COMMIT_REF_NAME$"
     expire_in: 30 minutes
     paths:
-      - ~/binaries_
+      - binaries_
 
   before_script:
     - chmod +x ./cicd/setup-mvn-proxy.sh
