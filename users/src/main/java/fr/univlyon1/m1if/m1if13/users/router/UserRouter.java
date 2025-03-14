@@ -3,7 +3,6 @@ package fr.univlyon1.m1if.m1if13.users.router;
 import fr.univlyon1.m1if.m1if13.users.dto.UserResponseDto;
 import fr.univlyon1.m1if.m1if13.users.dto.UsersResponseDto;
 import fr.univlyon1.m1if.m1if13.users.handler.UserHandler;
-import fr.univlyon1.m1if.m1if13.users.model.User;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,13 +13,10 @@ import org.springdoc.core.annotations.RouterOperation;
 import org.springdoc.core.annotations.RouterOperations;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.MediaType;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.RouterFunctions;
 import org.springframework.web.servlet.function.ServerResponse;
 import org.springframework.web.bind.annotation.RequestMethod;
-
-import static org.springframework.web.servlet.function.RequestPredicates.*;
 
 @Configuration
 public class UserRouter {
@@ -32,6 +28,7 @@ public class UserRouter {
             beanClass = UserHandler.class, 
             beanMethod = "getAllUsers",
             operation = @Operation(
+                operationId = "getAllUsers",
                 summary = "Récupérer tous les utilisateurs", 
                 description = "Retourne la liste de tous les utilisateurs sous forme de DTO.",
                 responses = {
@@ -46,6 +43,7 @@ public class UserRouter {
             beanClass = UserHandler.class, 
             beanMethod = "createUser",
             operation = @Operation(
+                operationId = "createUser",
                 summary = "Créer un nouvel utilisateur", 
                 description = "Ajoute un utilisateur à la base de données.",
                 responses = {
@@ -55,11 +53,12 @@ public class UserRouter {
             )
         ),
         @RouterOperation(
-            path = "/users-details/{userId}",
+            path = "/users/{userId}",
             method = RequestMethod.GET,
             beanClass = UserHandler.class, 
             beanMethod = "getUser",
             operation = @Operation(
+                operationId = "getUser",
                 summary = "Récupérer un utilisateur", 
                 description = "Retourne les informations d'un utilisateur spécifique.",
                 parameters = {
@@ -78,6 +77,7 @@ public class UserRouter {
             beanClass = UserHandler.class, 
             beanMethod = "updateUser",
             operation = @Operation(
+                operationId = "updateUser",
                 summary = "Mettre à jour un utilisateur", 
                 description = "Modifie les informations d'un utilisateur existant.",
                 parameters = {
@@ -97,6 +97,7 @@ public class UserRouter {
             beanClass = UserHandler.class, 
             beanMethod = "deleteUser",
             operation = @Operation(
+                operationId = "deleteUser",
                 summary = "Supprimer un utilisateur", 
                 description = "Supprime un utilisateur par son ID.",
                 parameters = {
@@ -111,10 +112,10 @@ public class UserRouter {
     })
     public RouterFunction<ServerResponse> route(UserHandler userHandler) {
         return RouterFunctions.route()
-            .GET("/users/{userId}", userHandler::getUser)
-            .PUT("/users/{userId}", userHandler::updateUser)
             .GET("/users", userHandler::getAllUsers)
             .POST("/users", userHandler::createUser)
+            .GET("/users/{userId}", userHandler::getUser)
+            .PUT("/users/{userId}", userHandler::updateUser)
             .DELETE("/users/{userId}", userHandler::deleteUser)
             .build();
     }
