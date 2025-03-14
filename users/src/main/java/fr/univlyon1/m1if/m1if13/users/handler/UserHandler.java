@@ -1,6 +1,5 @@
 package fr.univlyon1.m1if.m1if13.users.handler;
 
-import fr.univlyon1.m1if.m1if13.users.dto.UserResponseDto;
 import fr.univlyon1.m1if.m1if13.users.dto.UsersResponseDto;
 import fr.univlyon1.m1if.m1if13.users.model.User;
 import fr.univlyon1.m1if.m1if13.users.service.UserResourceService;
@@ -69,7 +68,6 @@ public class UserHandler {
         try {
             user = request.body(User.class);
         } catch (ServletException | IOException e) {
-            System.out.println(e.getMessage());
             return status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
         try {
