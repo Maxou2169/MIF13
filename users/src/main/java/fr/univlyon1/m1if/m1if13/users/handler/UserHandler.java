@@ -69,6 +69,7 @@ public class UserHandler {
         try {
             user = request.body(User.class);
         } catch (ServletException | IOException e) {
+            System.out.println(e.getMessage());
             return status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
         try {

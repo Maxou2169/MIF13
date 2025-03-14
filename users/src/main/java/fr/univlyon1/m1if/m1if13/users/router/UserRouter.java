@@ -111,7 +111,7 @@ public class UserRouter {
     })
     public RouterFunction<ServerResponse> route(UserHandler userHandler) {
         return RouterFunctions.route()
-            .GET("/users-details/{userId}", userHandler::getUser)
+            .GET("/users/{userId}", userHandler::getUser)
             .PUT("/users/{userId}", userHandler::updateUser)
             .GET("/users", userHandler::getAllUsers)
             .POST("/users", userHandler::createUser)

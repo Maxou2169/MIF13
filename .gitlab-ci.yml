@@ -126,4 +126,4 @@ deploy_spa:
         cd /usr/share/nginx/html
         rm -rf *
       "
-    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/* $SERVER_USER@$SERVER_IP:/opt/express
+    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/* $SERVER_USER@$SERVER_IP:/usr/share/nginx/html
