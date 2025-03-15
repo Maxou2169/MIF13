@@ -2,13 +2,18 @@
 
 Ce projet contient les sources à utiliser pour les TP de M1IF13 pour l'année 2024-2025.
 
-Il est demandé de l'utiliser comme base pour votre repo, en conservant notamment les noms des répertoires contenant les différents projets fournis.
+## Binôme 
+- **Numéro de binôme :** B14
+- **Membres :**  
+  - Ethan PEGEOT 12105678
+  - Maxence BANEGAS 12101340
 
-Merci de modifier ce readme en indiquant :
+## TP1 & TP2
 
-- votre numéro de binôme
-- vos noms
-- pour chaque TP, les informations à connaître pour la correction, par exemple :
-  - s'il a été fait (ou pas)
-  - jusqu'où vous avez été
-  - vos choix de conception s'ils ne sont pas évidents
+### Fichiers
+- [Fichier OpenAPI (users-api.yaml)](./users/users-api.yaml)
+- [Collection Postman (users-postman-collection.json)](./users/M1IF13-2025.postman_collection.json)
+
+### Accès à Swagger
+- [Swagger UI (local)](http://localhost:8080/swagger-ui.html)
+- [OpenAPI YAML (local)](http://localhost:8080/v3/api-docs.yaml)

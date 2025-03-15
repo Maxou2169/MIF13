@@ -1,15 +1,18 @@
 package fr.univlyon1.m1if.m1if13.users.service;
 
 import fr.univlyon1.m1if.m1if13.users.dto.LoginRequestDto;
+import fr.univlyon1.m1if.m1if13.users.exception.InvalidTokenException;
 import fr.univlyon1.m1if.m1if13.users.model.User;
 import fr.univlyon1.m1if.m1if13.users.dao.UserDao;
 import fr.univlyon1.m1if.m1if13.users.util.UserTokenProvider;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.naming.AuthenticationException;
 import javax.naming.NameNotFoundException;
+import java.util.Date;
 
 /**
  * Méthodes de service du contrôleur d'opérations sur les utilisateurs.
@@ -33,8 +36,10 @@ public class UserOperationService {
         User user = userDao.findOne(dto.login());
         user.authenticate(dto.password());
 
-        String jwt = userTokenProvider.generateToken(user, origin);
-        response.setHeader("Authorization", "Bearer " + jwt);
+        response.setHeader("user", user.getLogin());
+
+        /*String jwt = userTokenProvider.generateToken(user, origin);
+        response.setHeader("Authorization", "Bearer " + jwt);*/
     }
 
     /**
@@ -45,5 +50,18 @@ public class UserOperationService {
         try {
             userDao.findOne(username).disconnect();
         } catch (NameNotFoundException ignored) {}
+    }
+
+    /**
+     * Retourne le code de réponse HTTP de la requête
+     * @param jwt
+     * @param origin
+     * @return true if the token is OK, an exception else
+     */
+    public boolean authenticate(String jwt, String origin) {
+        if (!this.userTokenProvider.validateToken(jwt, origin))
+            throw new InvalidTokenException();
+
+        return true;
     }
 }
