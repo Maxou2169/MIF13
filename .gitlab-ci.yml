@@ -83,11 +83,13 @@ build_spa:
 deploy_cas:
   stage: deploy
   image: alpine:latest
+  dependencies:
+    - build_cas
+  only:
+    - main
   before_script:
     - apk update && apk add openssh-client
     - chmod 600 $SSH_PRIVATE_KEY
-  dependencies:
-  - build_cas
   script:
     - ls binaries_
     - >
@@ -96,19 +98,17 @@ deploy_cas:
         rm -rf users users.war || true
       "
     - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/users.war $SERVER_USER@$SERVER_IP:/opt/tomcat/webapps
-    # - >
-    #   ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
-    #     systemctl restart tomcat
-    #   "
 
 deploy_api:
   stage: deploy
   image: alpine:latest
+  dependencies:
+    - build_api
+  only:
+    - main
   before_script:
     - apk update && apk add openssh-client
     - chmod 600 $SSH_PRIVATE_KEY
-  dependencies:
-  - build_api
   script:
     - >
       ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
@@ -128,11 +128,14 @@ deploy_api:
 deploy_spa:
   stage: deploy
   image: alpine:latest
+  dependencies:
+  - build_spa
+  only:
+    - main
+
   before_script:
     - apk update && apk add openssh-client
     - chmod 600 $SSH_PRIVATE_KEY
-  dependencies:
-  - build_spa
   script:
     - >
       ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
