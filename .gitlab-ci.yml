@@ -8,12 +8,22 @@ cache:
     # default ~/.m2
     - .m2/repository
 
-
 stages:
   - test
   - build
   - deploy
 
+# region Test
+lint_api:
+  stage: test
+  image: node
+
+  script:
+    - cd api
+    - npm i -D
+    - npm run lint-check
+
+# region Build
 build_cas:
   stage: build
   image: maven:3.9.8-eclipse-temurin-22 # docker image with Maven
@@ -47,7 +57,10 @@ build_api:
     - mkdir binaries_ # For the artifacts 
   script:
     - cd api
-    - cp -r . ../binaries_
+    - npm i -D
+    - npm run build
+    - cp -r dist/* ../binaries_
+    - cp package.json package-lock.json ../binaries_
 
 build_spa:
   stage: build
@@ -65,6 +78,7 @@ build_spa:
     - cd spa
     - cp -r . ../binaries_
 
+# region Deploy
 
 deploy_cas:
   stage: deploy
@@ -107,8 +121,8 @@ deploy_api:
     - >
       ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
         cd /opt/express
-        npm i
-        pm2 start src/app.js
+        npm install --omit=dev
+        pm2 start app.js
       "
 
 deploy_spa:
