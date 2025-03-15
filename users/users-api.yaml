@@ -1,0 +1,207 @@
+openapi: 3.1.0
+info:
+  title: Documentation de l'API
+  description: Description de l'API
+  version: "1.0"
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+paths:
+  /users/{userId}:
+    get:
+      tags:
+      - UserResourceController
+      summary: Récupérer un utilisateur
+      description: Retourne les informations d'un utilisateur spécifique.
+      operationId: getUser
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Utilisateur trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+        "404":
+          description: Utilisateur non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/UserResponseDto"
+    put:
+      tags:
+      - UserResourceController
+      summary: Mettre à jour un utilisateur
+      description: Modifie les informations d'un utilisateur existant.
+      operationId: updateUser
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Origin
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+          application/xml:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "201":
+          description: Utilisateur créé
+        "204":
+          description: Utilisateur mis à jour
+        "400":
+          description: Requête invalide
+    delete:
+      tags:
+      - UserResourceController
+      summary: Supprimer un utilisateur
+      description: Supprime un utilisateur par son ID.
+      operationId: deleteUser
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Utilisateur supprimé
+        "404":
+          description: Utilisateur non trouvé
+  /users:
+    get:
+      tags:
+      - UserResourceController
+      summary: Récupérer tous les utilisateurs
+      description: Retourne la liste de tous les utilisateurs sous forme de DTO.
+      operationId: getAllUsers
+      responses:
+        "200":
+          description: Liste des utilisateurs récupérée avec succès
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsersResponseDto"
+    post:
+      tags:
+      - UserResourceController
+      summary: Créer un nouvel utilisateur
+      description: Ajoute un utilisateur à la base de données.
+      operationId: createUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/User"
+          application/xml:
+            schema:
+              $ref: "#/components/schemas/User"
+        required: true
+      responses:
+        "201":
+          description: Utilisateur créé
+        "409":
+          description: "Conflit : l'utilisateur existe déjà"
+  /logout:
+    post:
+      tags:
+      - UsersOperationsController
+      summary: Déconnexion de l'utilisateur
+      operationId: logout
+      responses:
+        "204":
+          description: Déconnexion réussie
+  /login:
+    post:
+      tags:
+      - UsersOperationsController
+      summary: Authentification de l'utilisateur via un objet JSON
+      operationId: login
+      parameters:
+      - name: Origin
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                login:
+                  type: string
+                password:
+                  type: string
+              required:
+              - login
+              - password
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequestDto"
+        required: true
+      responses:
+        "204":
+          description: Authentification réussie
+        "401":
+          description: Échec d'authentification
+        "404":
+          description: Utilisateur inconnu
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        login:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+        species:
+          type: string
+          enum:
+          - VOLEUR
+          - POLICIER
+          - ADMIN
+        connected:
+          type: boolean
+        image:
+          type: string
+    LoginRequestDto:
+      type: object
+      properties:
+        login:
+          type: string
+        password:
+          type: string
+    UsersResponseDto:
+      type: object
+    UserResponseDto:
+      type: object
+      properties:
+        login:
+          type: string
+        species:
+          type: string
+          enum:
+          - VOLEUR
+          - POLICIER
+          - ADMIN
