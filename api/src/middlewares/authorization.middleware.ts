@@ -4,9 +4,9 @@ import { NextFunction, Request, Response } from "express"
 import Role from "../models/roles";
 
 
-const authorizationMiddleware = (roles : Role[]) => {
+const authorizationMiddleware = (_roles : Role[]) => {
 	// TODO Ethan
-	return (req : Request, res : Response, next : NextFunction) => {
+	return (_req : Request, _res : Response, next : NextFunction) => {
 		next();
 	}
 }

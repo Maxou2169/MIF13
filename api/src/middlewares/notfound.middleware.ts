@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 
-const notFoundMiddleware =  (req : Request, res : Response, next : NextFunction) => {
+const notFoundMiddleware =  (_req : Request, _res : Response, next : NextFunction) => {
 	next();
 }
 

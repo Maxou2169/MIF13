@@ -2,7 +2,7 @@
 
 import { NextFunction, Request, Response } from "express";
 
-const authenticationMiddleware = (req : Request, res : Response, next : NextFunction) => {
+const authenticationMiddleware = (_req : Request, _res : Response, next : NextFunction) => {
 	next();
 }
 

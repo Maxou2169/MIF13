@@ -9,6 +9,7 @@ export default tseslint.config(
     rules: {
       'eqeqeq': ['error', 'always'],
       'indent': ['error', 'tab'],
+      '@typescript-eslint/no-unused-vars': ['warn', { 'argsIgnorePattern': "^_" }],
 
       // '@typescript-eslint/explicit-function-return-type': 'warn',
       // '@typescript-eslint/no-explicit-any': 'warn',

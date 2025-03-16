@@ -1,6 +1,7 @@
 import express from "express";
 import { handleGetLimitesZRR, handleSendRessourcesGeoloc as handleGetRessourcesGeoloc, handleSetPosJoueur, handleTraitementVitrine } from "./game.controller";
 import authorizationMiddleware from "../middlewares/authorization.middleware";
+import Role from "../models/roles";
 
 
 const router = express.Router();
