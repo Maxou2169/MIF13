@@ -24,3 +24,5 @@ Il convient de noter que le déploiement et la CI/CD de l'API se fait en trois �
 - le lint, étape cassante pour le pipeline, dans laquelle eslint doit passer
 - le build, conversion de TS à JS
 - le déploiement, dans lequel seul les fichiers JS et les package.json sont envoyés
+
+A partir du moment ou une `Request` passe par l'`authenticationMiddleware`, la reqûete devient authentifiée, avec une propriété `user`.

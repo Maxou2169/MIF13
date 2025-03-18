@@ -1,10 +1,9 @@
 import express from "express";
 import gameRouter from "./routes/game.router";
 import authenticationMiddleware from "./middlewares/authentication.middleware";
+import { PORT } from "./constants";
 
 const app = express();
-const PORT = 3376;
-//const CAS_URL = "https://localhost:8433/users";
 
 // Middleware statique
 app.use('/static', express.static('public'))
@@ -14,30 +13,7 @@ app.use("/", authenticationMiddleware);
 app.use("/game", gameRouter);
 
 // Route principale
-app.get("/", async (_req, res): Promise<void> => {
-	/*try {
-		const token = req.headers.authorization?.slice(7);
-		const origin = req.headers.origin ?? "";
-
-		if (!token) {
-			res.status(401).send("Token manquant");
-			return;
-		}
-
-		const validationReq = await fetch(
-			`${CAS_URL}/validate?` + new URLSearchParams({ jwt: token, origin }).toString()
-		);
-
-		if (validationReq.status === 204) {
-			res.redirect("/static/index.html");
-			return;
-		}
-
-		res.status(validationReq.status).send("Non autorisé");
-	} catch (error) {
-		console.error("Erreur serveur:", error);
-		res.status(500).send("Erreur interne du serveur");
-	}*/
+app.get("/", (_req, res) => {
 	res.redirect("/static/index.html");
 });
 
