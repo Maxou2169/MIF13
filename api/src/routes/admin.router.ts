@@ -8,7 +8,7 @@ router.use(authorizationMiddleware([Role.ADMIN]))
 
 router.post('/init-perimetre', adminController.handleInitPerimetre);
 router.post('/set-ttl-initial', adminController.handleSetTTLInitial);
-router.post('/set-espece-player', adminController.handleSetEspecePlayer);
+router.post('/set-espece-player/:playerId', adminController.handleSetEspecePlayer);
 router.post('/apparition-vitrine', adminController.handleApparitionVitrine);
 
 export default router;
