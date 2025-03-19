@@ -18,6 +18,16 @@ const parseJwt = (jwt : string) : User  => ({
 	role: Role[jwtDecode<JwtPayload>(jwt).species as keyof typeof Role]
 })
 
+const loadUser = (user : User) : User => {
+	const uDao = new UserDao();
+	const storedUser = uDao.getUserById(user.login);
+	if (storedUser === undefined) {
+		uDao.createUser(user);
+		return user;
+	}
+	return storedUser;
+}
+
 const authenticationMiddleware = async (req : Request, res : Response, next : NextFunction) => {
 	const token = req.headers.authorization?.slice(7);
 	//const origin = req.headers.origin ?? "";
@@ -36,15 +46,7 @@ const authenticationMiddleware = async (req : Request, res : Response, next : Ne
 		return;
 	}
 	
-	req.user = parseJwt(token);
-
-	const user : User = {
-		login: req.user.login,
-		role: req.user.role
-	};
-	const u : UserDao = new UserDao();
-	await u.createUser(user);
-	
+	req.user = loadUser(parseJwt(token));
 
 	next();
 }

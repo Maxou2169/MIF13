@@ -1,5 +1,6 @@
 import express from "express";
 import gameRouter from "./routes/game.router";
+import adminRouter from "./routes/game.router";
 import authenticationMiddleware from "./middlewares/authentication.middleware";
 import { PORT } from "./constants";
 import bodyParser from "body-parser";
@@ -14,16 +15,13 @@ app.use('/static', express.static('public'))
 // Middleware d'authentification
 app.use("/", authenticationMiddleware);
 app.use("/game", gameRouter);
+app.use("/admin", adminRouter);
 
 
 // Route principale
 app.get("/", (_req, res) => {
 	res.redirect("/static/index.html");
 });
-
-// Route de jeu
-app.use("/game", gameRouter);
-
 
 // Middleware 404
 app.use((_req, res) => {

@@ -29,3 +29,4 @@ export default class ResourceDAO {
 		return Array.from(resources.values());
 	}
 }
+
