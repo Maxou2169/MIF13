@@ -3,6 +3,7 @@ import { CAS_URL } from "../constants";
 import { jwtDecode } from "jwt-decode";
 import Role from "../models/roles.model";
 import User from "../models/user.model";
+import UserDao from "../dao/user.dao";
 
 interface JwtPayload {
 	sub: string;
@@ -19,7 +20,7 @@ const parseJwt = (jwt : string) : User  => ({
 
 const authenticationMiddleware = async (req : Request, res : Response, next : NextFunction) => {
 	const token = req.headers.authorization?.slice(7);
-	const origin = req.headers.origin ?? "";
+	//const origin = req.headers.origin ?? "";
 
 	if (!token) {
 		res.status(401).send("Token manquant");
@@ -27,7 +28,7 @@ const authenticationMiddleware = async (req : Request, res : Response, next : Ne
 	}
 
 	const validationReq = await fetch(
-		`${CAS_URL}/validate?` + new URLSearchParams({ jwt: token, origin }).toString()
+		`${CAS_URL}/authenticate?` + new URLSearchParams({ jwt: token, origin: "http://localhost" }).toString()
 	);
 
 	if (validationReq.status !== 204) {
@@ -36,6 +37,14 @@ const authenticationMiddleware = async (req : Request, res : Response, next : Ne
 	}
 	
 	req.user = parseJwt(token);
+
+	const user : User = {
+		login: req.user.login,
+		role: req.user.role
+	};
+	const u : UserDao = new UserDao();
+	await u.createUser(user);
+	
 
 	next();
 }

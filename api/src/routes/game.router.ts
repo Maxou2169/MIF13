@@ -7,12 +7,12 @@ import Role from "../models/roles.model";
 const router = express.Router();
 
 router.get("/zrr", handleGetLimitesZRR);
-router.get("/ressources-geoloc", handleGetRessourcesGeoloc);
+router.get("/resources", handleGetRessourcesGeoloc);
 router.post("/vitrine", handleTraitementVitrine);
-router.post("/pos-joueur", handleSetPosJoueur);
+router.put("/resources/:resourceId/position", handleSetPosJoueur);
 
 router.use("/capture", authorizationMiddleware([Role.POLICIER]));
-router.post("/capture", handleGetRessourcesGeoloc)
+router.post("/resources/:resourceId", handleGetRessourcesGeoloc)
 
 
 export default router;
