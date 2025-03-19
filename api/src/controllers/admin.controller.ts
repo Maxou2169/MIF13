@@ -1,5 +1,5 @@
 import { Request, Response } from "express"
-import { isPerimeter, isPosition, Perimeter, Vitrine } from "../models/resource.model"
+import { isPerimeter, isPosition, Vitrine } from "../models/resource.model"
 import Role from "../models/roles.model"
 import ResourceDAO from "../dao/resource.dao"
 import { hash, randomInt } from "node:crypto"
