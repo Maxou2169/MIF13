@@ -1,4 +1,4 @@
-import { Position } from "../models/resource.model";
+import { Position } from "../models/georesource.model";
 
 
 export default interface ResourceDto {

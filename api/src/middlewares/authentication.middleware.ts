@@ -4,6 +4,7 @@ import { jwtDecode } from "jwt-decode";
 import Role from "../models/roles.model";
 import User from "../models/user.model";
 import UserDao from "../dao/user.dao";
+import GeoResourceDAO from "../dao/georesource.dao";
 
 interface JwtPayload {
 	sub: string;
@@ -20,9 +21,15 @@ const parseJwt = (jwt : string) : User  => ({
 
 const loadUser = (user : User) : User => {
 	const uDao = new UserDao();
+	const rDao =  new GeoResourceDAO();
 	const storedUser = uDao.getUserById(user.login);
 	if (storedUser === undefined) {
 		uDao.createUser(user);
+		if ([Role.POLICIER, Role.VOLEUR].includes(user.role))
+			rDao.addResource({
+				id: user.login,
+				role: user.role
+			})
 		return user;
 	}
 	return storedUser;

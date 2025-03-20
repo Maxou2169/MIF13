@@ -1,7 +1,7 @@
 import { Request, Response } from "express"
-import { isPerimeter, isPosition, Perimeter, Vitrine } from "../models/resource.model"
+import { isPerimeter, isPosition, Vitrine } from "../models/georesource.model"
 import Role from "../models/roles.model"
-import ResourceDAO from "../dao/resource.dao"
+import GeoResourceDAO from "../dao/georesource.dao"
 import { hash, randomInt } from "node:crypto"
 import UserDao from "../dao/user.dao"
 import { isSetRole } from "../dto/setRole.dto"
@@ -68,7 +68,7 @@ export const handleApparitionVitrine= (req : Request, res : Response) => {
 	}
     
 	const config = new ConfigProvider().get();
-	const resDao = new ResourceDAO();
+	const resDao = new GeoResourceDAO();
 
 	let id; // generation d'un id aléatoire pour la vitrine
 	do {

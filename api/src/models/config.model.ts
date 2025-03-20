@@ -1,4 +1,4 @@
-import { Perimeter } from "./resource.model";
+import { Perimeter } from "./georesource.model";
 
 export interface Config {
     initialTTL : number;

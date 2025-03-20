@@ -11,7 +11,6 @@ export function isPosition(value: unknown): value is Position {
 
 export type Position = [number, number];
 
-
 export function isPerimeter(value: unknown): value is Perimeter {
 	return (
 		Array.isArray(value) && 
@@ -22,18 +21,18 @@ export function isPerimeter(value: unknown): value is Perimeter {
 }
 export type Perimeter = [Position, Position];
 
-export interface Resource {
+export interface GeoResource {
     id: string;
-    position: Position;
+    position?: Position;
     role: Role;
 }
 
-export interface Vitrine extends Resource {
+export interface Vitrine extends GeoResource {
     role: Role.VITRINE;
     vitrineTTL: number;  // Seulement pour vitrines
 } 
 
-export interface Personne extends Resource {
+export interface Personne extends GeoResource {
     role: Role.POLICIER | Role.VOLEUR;
     vitrinesTraitees: number; // Seulement pour voleur/policier
 }
