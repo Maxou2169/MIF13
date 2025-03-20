@@ -72,9 +72,8 @@ export const handleApparitionVitrine= (req : Request, res : Response) => {
 
 	let id; // generation d'un id aléatoire pour la vitrine
 	do {
-		id = hash("sha256", randomInt(100000000).toString(), "hex");
+		id = "vitrine-" + hash("sha256", randomInt(100000000).toString(), "hex");
 	} while (resDao.getResource(id) !== undefined);
-	id = "vitrine-" + id;
 
 	const vitrine : Vitrine = {
 		id,
