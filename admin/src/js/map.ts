@@ -1,3 +1,5 @@
+import * as L from "leaflet";
+
 // initialisation de la map
 const lat = 45.782, lng = 4.8656, zoom = 19;
 
@@ -7,7 +9,7 @@ let mymap = L.map('map', {
 });
 
 // Initialisation de la map
-function initMap() {
+export default function initMap() : L.Map {
 	// Création d'un "tile layer" (permet l'affichage sur la carte)
 	L.tileLayer('https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=pk.eyJ1IjoieGFkZXMxMDExNCIsImEiOiJjbGZoZTFvbTYwM29sM3ByMGo3Z3Mya3dhIn0.df9VnZ0zo7sdcqGNbfrAzQ', {
 		maxZoom: 21,
@@ -33,7 +35,7 @@ function initMap() {
 }
 
 // Mise à jour de la map
-function updateMap(latlng, zoom) {
+export function updateMap(latlng : L.LatLngExpression, zoom : number) : boolean {
 	// Affichage à la nouvelle position
 	mymap.setView(latlng, zoom);
 
@@ -41,5 +43,3 @@ function updateMap(latlng, zoom) {
 	return false;
 }
 
-export { updateMap };
-export default initMap;
