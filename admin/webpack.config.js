@@ -12,7 +12,10 @@ const stylesHandler = isProduction ? MiniCssExtractPlugin.loader : 'style-loader
 
 
 const config = {
-    entry: './src/js/index.ts',
+    entry: {
+        index: './src/js/constants.js',
+        admin: './src/js/index.ts'
+    },
     output: {
         path: path.resolve(__dirname, 'dist'),
     },
@@ -22,8 +25,15 @@ const config = {
     },
     plugins: [
         new HtmlWebpackPlugin({
-            template: 'src/admin.html',
+            filename: 'index.html',
+            template: './src/index.html',
+            chunks: ['index']
         }),
+        new HtmlWebpackPlugin({
+            filename: 'admin.html',
+            template: './src/admin.html',
+            chunks: ['admin']
+        })
 
         // Add your plugins here
         // Learn more about plugins from https://webpack.js.org/configuration/plugins/
