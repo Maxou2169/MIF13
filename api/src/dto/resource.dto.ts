@@ -1,7 +1,7 @@
 import { Position } from "../models/georesource.model";
 
 
-export default interface ResourceDto {
+export default interface GeoResourceDto {
     resourceId: string;
     position: Position;
     operationType: boolean;

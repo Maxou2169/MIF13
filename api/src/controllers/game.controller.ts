@@ -3,11 +3,13 @@ import { Position, Vitrine, Personne } from "../models/georesource.model";
 import GeoResourceDAO from "../dao/georesource.dao";
 import Role from "../models/roles.model";
 import zrrDao from "../dao/zrr.dao";
+import UtilsPositionDAO from "../dao/utilsposition.dao";
 
 const MAX_DISTANCE_METERS = 5;
 
 const resourceDAO = new GeoResourceDAO();
 
+// Mise a jour de la position d un joueur
 export const handleSetPosJoueur = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const position: Position = req.body;
@@ -37,6 +39,8 @@ export const handleSendRessourcesGeoloc = (req: Request, res: Response) => {
 
 	res.status(200).json(resources);
 };
+
+// Traitement d une vitrine et capture d'un voleur
 export const handleTraitementVitrine = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const { operationType } = req.body;
@@ -65,7 +69,7 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	}
 
 
-	const distance = resourceDAO.getDistanceInMeters(resource.position, resourceUser.position);
+	const distance = UtilsPositionDAO.getDistanceInMeters(resource.position, resourceUser.position);
 	if (distance > MAX_DISTANCE_METERS) {
 		res.status(403).json({ error: `User too far from resource (${distance.toFixed(2)}m)` });
 		return
@@ -97,6 +101,7 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	res.status(204).send();
 }
 
+// Récupération des limites de la ZRR
 export const handleGetLimitesZRR = (_req : Request, res : Response) => {
 	const zrrLimits: Position[] | null = zrrDao.getZRRLimits();
 

@@ -7,7 +7,6 @@ router.get("/zrr", handleGetLimitesZRR);
 router.get("/resources", handleGetRessourcesGeoloc);
 router.post("/resources/:resourceId", handleTraitementVitrine);
 router.put("/resources/:resourceId/position", handleSetPosJoueur);
-router.post("/resources/:resourceId", handleGetRessourcesGeoloc)
 
 
 export default router;
