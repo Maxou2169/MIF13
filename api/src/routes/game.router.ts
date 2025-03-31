@@ -1,5 +1,5 @@
 import express from "express";
-import { handleGetLimitesZRR, handleSendRessourcesGeoloc as handleGetRessourcesGeoloc, handleSetPosJoueur, handleTraitementVitrine } from "../controllers/game.controller";
+import { handleGetLimitesZRR, handleGetRessourcesGeoloc, handleSetPosJoueur, handleTraitementVitrine } from "../controllers/game.controller";
 
 const router = express.Router();
 

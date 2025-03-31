@@ -29,12 +29,19 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 	res.status(204).send();
 }
 
-export const handleSendRessourcesGeoloc = (req: Request, res: Response) => {
+export const handleGetRessourcesGeoloc = (req: Request, res: Response) => {
 	const userRole = req.user.role;
+	const now = new Date();
+
 	const resources = resourceDAO.getAllResources().filter(resource => {
-		if (resource.role === Role.ADMIN) return false;
-		if (resource.role === Role.VITRINE) return (resource as Vitrine).vitrineTTL > 0;
-		return resource.role === userRole;
+		if (resource.role === Role.ADMIN) return false; // Exclure l'admin
+
+		if (resource.role === Role.VITRINE) {
+			return (resource as Vitrine).vitrineTTL > now; // Vérifie si la vitrine est encore active
+		}
+
+		// Afficher tous sauf les joueurs de l'espèce opposée
+		return resource.role !== userRole;
 	});
 
 	res.status(200).json(resources);
@@ -77,14 +84,17 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 
 	if (resource.role === Role.VITRINE) {
 		const vitrine = resource as Vitrine;
-		vitrine.vitrineTTL -= 1;
+		if (vitrine.vitrineTTL <= new Date()) {
+			res.status(400).json({ error: "Vitrine has expired" });
+			return;
+		}
 		resourceDAO.updateResource(vitrine);
 	}
 	else if (resource.role === Role.VOLEUR) {
 		if (resourceUser.role === Role.POLICIER) {
-			const policier = resource as Personne;
-			policier.position = undefined;
-			resourceDAO.updateResource(policier);
+			const voleur = resource as Personne;
+			voleur.position = undefined;
+			resourceDAO.updateResource(voleur);
 		}
 		else
 		{

@@ -29,7 +29,7 @@ export interface GeoResource {
 
 export interface Vitrine extends GeoResource {
     role: Role.VITRINE;
-    vitrineTTL: number;  // Seulement pour vitrines
+    vitrineTTL: Date;  // Seulement pour vitrines
 } 
 
 export interface Personne extends GeoResource {

@@ -1,6 +1,6 @@
-import { Perimeter } from "./georesource.model";
+import { Position } from "./georesource.model";
 
 export interface Config {
     initialTTL : number;
-    perimeter ?: Perimeter;
+    perimeter? : Position[];
 }
