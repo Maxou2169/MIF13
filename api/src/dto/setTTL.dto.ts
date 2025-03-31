@@ -1,5 +1,5 @@
 export default interface SetTTL {
-    ttl: number;
+    ttl: Date;
 }
 
 export const isSetTTL = (v : unknown) : v is SetTTL  => {

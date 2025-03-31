@@ -1,6 +1,6 @@
 import { Position } from "./georesource.model";
 
 export interface Config {
-    initialTTL : number;
+    initialTTL : Date;
     perimeter? : Position[];
 }

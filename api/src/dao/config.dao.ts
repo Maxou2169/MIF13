@@ -2,7 +2,7 @@ import { Config } from "../models/config.model";
 import { Perimeter, Position } from "../models/georesource.model";
 
 const config : Config = {
-	initialTTL: 60,
+	initialTTL: new Date(Date.now() + 60 * 60 * 1000), // 1h
 };
 
 export default class ConfigProvider {
