@@ -17,3 +17,12 @@ Ce projet contient les sources à utiliser pour les TP de M1IF13 pour l'année 2
 ### Accès à Swagger
 - [Swagger UI (local)](http://localhost:8080/swagger-ui.html)
 - [OpenAPI YAML (local)](http://localhost:8080/v3/api-docs.yaml)
+
+## TP3
+
+Il convient de noter que le déploiement et la CI/CD de l'API se fait en trois étapes :
+- le lint, étape cassante pour le pipeline, dans laquelle eslint doit passer
+- le build, conversion de TS à JS
+- le déploiement, dans lequel seul les fichiers JS et les package.json sont envoyés
+
+A partir du moment ou une `Request` passe par l'`authenticationMiddleware`, la reqûete devient authentifiée, avec une propriété `user`.

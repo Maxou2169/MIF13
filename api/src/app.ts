@@ -1,0 +1,34 @@
+import express from "express";
+import gameRouter from "./routes/game.router";
+import adminRouter from "./routes/game.router";
+import authenticationMiddleware from "./middlewares/authentication.middleware";
+import { PORT } from "./constants";
+import bodyParser from "body-parser";
+
+const app = express();
+
+app.use("/", bodyParser.json());
+
+// Middleware statique
+app.use('/static', express.static('public'))
+
+// Middleware d'authentification
+app.use("/", authenticationMiddleware);
+app.use("/game", gameRouter);
+app.use("/admin", adminRouter);
+
+
+// Route principale
+app.get("/", (_req, res) => {
+	res.redirect("/static/index.html");
+});
+
+// Middleware 404
+app.use((_req, res) => {
+	res.status(404).send("Page non trouvée");
+});
+
+// Démarrage du serveur
+app.listen(PORT, () => {
+	console.log(`Serveur démarré sur http://localhost:${PORT}`);
+});
