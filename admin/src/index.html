@@ -8,6 +8,9 @@
         <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js" integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM=" crossorigin=""></script>
         <link rel="stylesheet" href="css/style.css"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+			<script>
+				const CAS_URL = "http://localhost:8080";
+			</script>
 		<script src="js/constants.js"></script>
     <script>
     	async function authenticateAdmin() {
@@ -49,9 +52,7 @@
 		<section>
 			<h2>Page de connexion</h2>
 			<div class="content">
-				<h1 class="pwd">Réservée à Lorenzo Menicci et ses accolytes.</h1>
-				<p><strong>TODO:</strong> mettre en place le script de connexion en tant que fonction de validation du formulaire. Si un token est récupéré dans la réponse, elle renverra <code>true</code> et le changement de page sera déclenché.</p>
-				<form id="loginForm" class="pure-form">
+				<h1 class="pwd">Réservée à Lorenzo Menicci et ses accolytes.</h1><form id="loginForm" class="pure-form">
 					<fieldset style="display: flow-root;" class="door">
 						<label for="pass" class="first">Mot de passe </label> <input type="password" id="pass">&nbsp;&nbsp;
 						<input type="submit" value="&#x1F3A9;" class="iconic">

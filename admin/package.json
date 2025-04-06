@@ -5,7 +5,7 @@
   "scripts": {
     "build": "webpack --mode=production --node-env=production",
     "build:dev": "webpack --mode=development",
-    "serve": "webpack serve",
+    "serve": "webpack serve --port 8081 --mode=development --node-env=development",
     "watch": "webpack --watch"
   },
   "devDependencies": {

@@ -25,6 +25,7 @@
   "type": "module",
   "devDependencies": {
     "@eslint/js": "^9.22.0",
+    "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.13.10",
     "eslint": "^9.22.0",
@@ -36,6 +37,7 @@
   },
   "dependencies": {
     "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
     "depd": "^2.0.0",
     "express": "^4.21.2",
     "jwt-decode": "^4.0.0"

@@ -1,11 +1,18 @@
 import express from "express";
 import gameRouter from "./routes/game.router";
-import adminRouter from "./routes/game.router";
+import adminRouter from "./routes/admin.router";
 import authenticationMiddleware from "./middlewares/authentication.middleware";
 import { PORT } from "./constants";
 import bodyParser from "body-parser";
+import cors from "cors";
 
 const app = express();
+
+app.use(cors({
+	origin: "http://localhost:8081", // Allow requests from this origin
+	methods: ["GET", "POST", "PUT", "DELETE"], // Specify allowed HTTP methods
+	allowedHeaders: ["Content-Type", "Authorization"], // Specify allowed headers
+}));
 
 app.use("/", bodyParser.json());
 
@@ -27,6 +34,7 @@ app.get("/", (_req, res) => {
 app.use((_req, res) => {
 	res.status(404).send("Page non trouvée");
 });
+
 
 // Démarrage du serveur
 app.listen(PORT, () => {
