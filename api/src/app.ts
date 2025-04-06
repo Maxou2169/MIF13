@@ -9,9 +9,9 @@ import cors from "cors";
 const app = express();
 
 app.use(cors({
-	origin: "http://localhost:8081", // Allow requests from this origin
-	methods: ["GET", "POST", "PUT", "DELETE"], // Specify allowed HTTP methods
-	allowedHeaders: ["Content-Type", "Authorization"], // Specify allowed headers
+	origin: "http://localhost:8081",
+	methods: ["GET", "POST", "PUT", "DELETE"],
+	allowedHeaders: ["Content-Type", "Authorization"],
 }));
 
 app.use("/", bodyParser.json());
