@@ -31,8 +31,4 @@ A partir du moment ou une `Request` passe par l'`authenticationMiddleware`, la r
 
 ## Tests d'API avec Supertest et Jasmine
 
-Les tests d'API sont réalisés en utilisant Supertest et Jasmine. Les Endpoints admin ainsi que les pages statiques on été testés.
-
-## Prérequis pour l'exécution des tests
-
-Avant d'exécuter les tests, il est nécessaire de récupérer un token d'authentification via la route /login (avec les identifiants : login: admin, password: admin). Le token est ensuite utilisé pour authentifier les requêtes dans les tests suivants.
+Les tests d'API sont réalisés en utilisant Supertest et Jasmine. Les Endpoints admin ainsi que les pages statiques on été testés. Un token est récupéré dynamiquement avant les tests via une requête de login.
