@@ -72,6 +72,10 @@ build_api:
     - npm run build
     - cp -r dist/* ../binaries_
     - cp package.json package-lock.json ../binaries_
+    - npm i -D
+    - npm run build
+    - cp -r dist/* ../binaries_
+    - cp package.json package-lock.json ../binaries_
 
 build_spa:
   stage: build
@@ -117,6 +121,10 @@ deploy_cas:
     - build_cas
   only:
     - main
+  dependencies:
+    - build_cas
+  only:
+    - main
   before_script:
     - apk update && apk add openssh-client
     - chmod 600 $SSH_PRIVATE_KEY
@@ -132,6 +140,10 @@ deploy_cas:
 deploy_api:
   stage: deploy
   image: alpine:latest
+  dependencies:
+    - build_api
+  only:
+    - main
   dependencies:
     - build_api
   only:
@@ -153,11 +165,18 @@ deploy_api:
         cd /opt/express
         npm install --omit=dev
         pm2 start app.js
+        npm install --omit=dev
+        pm2 start app.js
       "
 
 deploy_spa:
   stage: deploy
   image: alpine:latest
+  dependencies:
+  - build_spa
+  only:
+    - main
+
   dependencies:
   - build_spa
   only:

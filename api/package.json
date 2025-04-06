@@ -1,8 +1,8 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "The API of the game from MIF13",
   "main": "src/app.ts",
+  "description": "The API of the game from MIF13",
   "scripts": {
     "prestart": "npx eslint --fix src/",
     "lint-check": "npx eslint src/",
