@@ -1,6 +1,6 @@
 import express from "express";
 import gameRouter from "./routes/game.router";
-import adminRouter from "./routes/game.router";
+import adminRouter from "./routes/admin.router";
 import authenticationMiddleware from "./middlewares/authentication.middleware";
 import { PORT } from "./constants";
 import bodyParser from "body-parser";
