@@ -16,6 +16,11 @@ app.use(cors({
 
 app.use("/", bodyParser.json());
 
+// Route principale
+app.get("/", (_req, res) => {
+	res.redirect("/static/index.html");
+});
+
 // Middleware statique
 app.use('/static', express.static('public'))
 
@@ -23,12 +28,6 @@ app.use('/static', express.static('public'))
 app.use("/", authenticationMiddleware);
 app.use("/game", gameRouter);
 app.use("/admin", adminRouter);
-
-
-// Route principale
-app.get("/", (_req, res) => {
-	res.redirect("/static/index.html");
-});
 
 // Middleware 404
 app.use((_req, res) => {
@@ -40,3 +39,6 @@ app.use((_req, res) => {
 app.listen(PORT, () => {
 	console.log(`Serveur démarré sur http://localhost:${PORT}`);
 });
+
+
+export default app;
