@@ -51,8 +51,6 @@ const authenticationMiddleware = async (req : Request, res : Response, next : Ne
   	const validationReq = await fetch(`${CAS_URL}/authenticate?` +
     	new URLSearchParams({ jwt: token, origin }));
 
-	console.log("Validation du token", validationReq.status);
-
 	if (validationReq.status !== 204) {
 		res.status(401).send("Token révoqué par le CAS");
 		return;

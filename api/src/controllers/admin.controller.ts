@@ -10,8 +10,6 @@ import ConfigProvider from "../dao/config.dao"
 
 export const handleInitPerimetre = (req : Request, res : Response) => {
 	const perimeterToSet = req.body;
-
-	console.log(perimeterToSet);
     
 	if (!isPerimeter(perimeterToSet)) {
 		res.status(400).send("Mauvais pérmiètre ou DTO founi.");

@@ -3,7 +3,6 @@ import { API_URL } from "./constants"
 
 // Initialisation
 function initListeners(mymap : L.Map) {
-	console.log("TODO: add more event listeners...");
 
 	document.getElementById("setZrrButton")?.addEventListener("click", () => {
 		setZrr(mymap);
@@ -16,6 +15,9 @@ function initListeners(mymap : L.Map) {
 	document.getElementById("setTtlButton")?.addEventListener("click", () => {
 		setTtl();
 	});
+
+	// Récupérer les ressources toutes les 5 secondes
+	setInterval(() => fetchAndDisplayResources(mymap), 5000);
 }
 
 function updateField(fieldName : string) : ((val : number) => void) {
@@ -36,6 +38,7 @@ export const updateZoomValue = updateField("zoom")
 
 let currentZrrBounds: L.LatLngBounds | null = null;
 let zrrRectangle: L.Rectangle | null = null;
+let resourceMarkers: L.Marker[] = []; // Stocker les marqueurs des ressources
 
 function setZrr(map: L.Map) {
 
@@ -142,6 +145,45 @@ function setTtl() {
 		.catch((err) => {
 			console.error("Erreur lors de la mise à jour du TTL :", err);
 			alert("Échec de la mise à jour du TTL.");
+		});
+}
+
+function fetchAndDisplayResources(map: L.Map) {
+	const token = sessionStorage.getItem("JWT_TOKEN");
+
+	if (!token) {
+		console.error("Token JWT manquant. Impossible de récupérer les ressources.");
+		return;
+	}
+
+	fetch(API_URL + "/game/resources", {
+		method: "GET",
+		headers: {
+			"Authorization": `Bearer ${token}`,
+		},
+	})
+		.then((res) => {
+			if (!res.ok) throw new Error("Erreur lors de la récupération des ressources");
+			return res.json();
+		})
+		.then((resources) => {
+			// Supprimer les anciens marqueurs
+			resourceMarkers.forEach((marker) => map.removeLayer(marker));
+			resourceMarkers = [];
+
+			// Ajouter les nouveaux marqueurs
+			resources.forEach((resource: { id: string; position: [number, number]; role: string }) => {
+				if (resource.position) {
+					const marker = L.marker(resource.position, {
+						title: `${resource.role} (${resource.id})`,
+					}).addTo(map);
+					resourceMarkers.push(marker);
+				}
+			});
+			console.log("Ressources mises à jour :", resources);
+		})
+		.catch((err) => {
+			console.error("Erreur lors de la récupération des ressources :", err);
 		});
 }
 
