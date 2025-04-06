@@ -9,9 +9,10 @@ export function isPosition(value: unknown): value is Position {
 	);
 }
 
-export type Position = [number, number];
+export type Position = [number, number]; // [latitude, longitude]
 
 export function isPerimeter(value: unknown): value is Perimeter {
+	// Expected structure: [[lat1, lon1], [lat2, lon2]]
 	return (
 		Array.isArray(value) && 
     value.length === 2 && 
@@ -19,7 +20,7 @@ export function isPerimeter(value: unknown): value is Perimeter {
     isPosition(value[1])
 	);
 }
-export type Perimeter = [Position, Position];
+export type Perimeter = [Position, Position]; // [top-left, bottom-right]
 
 export interface GeoResource {
     id: string;

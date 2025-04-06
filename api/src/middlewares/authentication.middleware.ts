@@ -36,6 +36,8 @@ const loadUser = (user : User) : User => {
 }
 
 const authenticationMiddleware = async (req : Request, res : Response, next : NextFunction) => {
+	if (req.method === "OPTIONS") return next(); // Ne bloque pas les préflight
+
 	const token = req.headers.authorization?.slice(7);
 	//const origin = req.headers.origin ?? "";
 
@@ -44,9 +46,10 @@ const authenticationMiddleware = async (req : Request, res : Response, next : Ne
 		return;
 	}
 
-	const validationReq = await fetch(
-		`${CAS_URL}/authenticate?` + new URLSearchParams({ jwt: token, origin: "http://localhost" }).toString()
-	);
+	const origin = req.headers.origin || "http://localhost";
+
+  	const validationReq = await fetch(`${CAS_URL}/authenticate?` +
+    	new URLSearchParams({ jwt: token, origin }));
 
 	if (validationReq.status !== 204) {
 		res.status(401).send("Token révoqué par le CAS");

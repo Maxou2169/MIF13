@@ -8,9 +8,37 @@
         <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js" integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM=" crossorigin=""></script>
         <link rel="stylesheet" href="css/style.css"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+			<script>
+				const CAS_URL = "http://localhost:8080";
+			</script>
+		<script src="js/constants.js"></script>
     <script>
-    	function authenticateAdmin() {
-    		console.log("TODO...");
+    	async function authenticateAdmin() {
+			const username = "admin";
+			const password = document.querySelector("#pass").value;
+
+			const req = await fetch(CAS_URL + "/login", {
+				method: "POST",
+				headers: {
+					'Accept': 'application/json',
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({
+					login: username, password
+				})
+			})
+			
+			if (req.status != 204) {
+				console.error("Error while logging in : ", await req.text());
+				return false;
+			}
+			
+			const token = req.headers.get("Authorization");
+			if (token === null) {
+				console.error("There is no token available");
+				return false;
+			}
+			sessionStorage.setItem("JWT_TOKEN", token.split(" ")[1]);
     		return true;
     	}
     </script>
@@ -24,9 +52,7 @@
 		<section>
 			<h2>Page de connexion</h2>
 			<div class="content">
-				<h1 class="pwd">Réservée à Lorenzo Menicci et ses accolytes.</h1>
-				<p><strong>TODO:</strong> mettre en place le script de connexion en tant que fonction de validation du formulaire. Si un token est récupéré dans la réponse, elle renverra <code>true</code> et le changement de page sera déclenché.</p>
-				<form onsubmit="return authenticateAdmin();" action="admin.html" class="pure-form">
+				<h1 class="pwd">Réservée à Lorenzo Menicci et ses accolytes.</h1><form id="loginForm" class="pure-form">
 					<fieldset style="display: flow-root;" class="door">
 						<label for="pass" class="first">Mot de passe </label> <input type="password" id="pass">&nbsp;&nbsp;
 						<input type="submit" value="&#x1F3A9;" class="iconic">
@@ -35,4 +61,13 @@
 			</div>
 		</section>
 	</body>
+	<script>
+		document.getElementById('loginForm').addEventListener('submit', async function(event) {
+			event.preventDefault();
+			const isAuthenticated = await authenticateAdmin();
+			if (isAuthenticated) {
+				window.location.href = 'admin.html';
+			}
+		});
+	</script>
 </html>

@@ -23,6 +23,17 @@ lint_api:
     - npm i -D
     - npm run lint-check
 
+test_api:
+  stage: test
+  image: node
+
+  script:
+    - ls
+    # - cd api
+    # - npm i -D
+    # - npm test
+
+
 # region Build
 build_cas:
   stage: build
@@ -61,6 +72,10 @@ build_api:
     - npm run build
     - cp -r dist/* ../binaries_
     - cp package.json package-lock.json ../binaries_
+    - npm i -D
+    - npm run build
+    - cp -r dist/* ../binaries_
+    - cp package.json package-lock.json ../binaries_
 
 build_spa:
   stage: build
@@ -78,11 +93,34 @@ build_spa:
     - cd spa
     - cp -r . ../binaries_
 
+build_admin:
+  stage: build
+  image: node
+
+  artifacts:
+    name: "package-admin-$CI_COMMIT_REF_NAME$"
+    expire_in: 30 minutes
+    paths:
+      - binaries_
+
+  before_script:
+    - mkdir binaries_ # For the artifacts 
+  script:
+    - cd admin
+    - npm i
+    - cat $ADMIN_CONSTANTS_FILE > src/js/constants.js
+    - npm run build
+    - cp -r dist/* ../binaries_
+
 # region Deploy
 
 deploy_cas:
   stage: deploy
   image: alpine:latest
+  dependencies:
+    - build_cas
+  only:
+    - main
   dependencies:
     - build_cas
   only:
@@ -106,6 +144,10 @@ deploy_api:
     - build_api
   only:
     - main
+  dependencies:
+    - build_api
+  only:
+    - main
   before_script:
     - apk update && apk add openssh-client
     - chmod 600 $SSH_PRIVATE_KEY
@@ -123,11 +165,18 @@ deploy_api:
         cd /opt/express
         npm install --omit=dev
         pm2 start app.js
+        npm install --omit=dev
+        pm2 start app.js
       "
 
 deploy_spa:
   stage: deploy
   image: alpine:latest
+  dependencies:
+  - build_spa
+  only:
+    - main
+
   dependencies:
   - build_spa
   only:
@@ -143,3 +192,22 @@ deploy_spa:
         rm -rf *
       "
     - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/* $SERVER_USER@$SERVER_IP:/usr/share/nginx/html
+
+deploy_admin:
+  stage: deploy
+  image: alpine:latest
+  dependencies:
+  - build_admin
+  only:
+    - main
+
+  before_script:
+    - apk update && apk add openssh-client
+    - chmod 600 $SSH_PRIVATE_KEY
+  script:
+    - >
+      ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SERVER_USER@$SERVER_IP "
+        cd /usr/share/nginx/secret
+        rm -rf *
+      "
+    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/* $SERVER_USER@$SERVER_IP:/usr/share/nginx/secret

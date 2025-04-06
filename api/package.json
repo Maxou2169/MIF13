@@ -1,14 +1,15 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "The API of the game from MIF13",
   "main": "src/app.ts",
+  "description": "The API of the game from MIF13",
   "scripts": {
     "prestart": "npx eslint --fix src/",
     "lint-check": "npx eslint src/",
     "start": "npx tsx src/app.ts",
     "dev": "npx tsx watch src/app.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "tsx node_modules/jasmine/bin/jasmine"
   },
   "repository": {
     "type": "git",
@@ -25,19 +26,31 @@
   "type": "module",
   "devDependencies": {
     "@eslint/js": "^9.22.0",
+    "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
-    "@types/node": "^22.13.10",
+    "@types/form-data": "^2.2.1",
+    "@types/jwt-decode": "^2.2.1",
+    "@types/node": "^22.14.0",
+    "@types/superagent": "^8.1.9",
+    "cors": "^2.8.5",
     "eslint": "^9.22.0",
+    "form-data": "^4.0.2",
     "globals": "^16.0.0",
+    "jasmine": "^5.6.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
-    "typescript-eslint": "^8.26.1"
+    "typescript-eslint": "^8.26.1",
+    "undici-types": "^7.7.0"
   },
   "dependencies": {
+    "@types/jasmine": "^5.1.7",
+    "@types/supertest": "^6.0.3",
     "body-parser": "^1.20.3",
+    "cors": "^2.8.5",
     "depd": "^2.0.0",
     "express": "^4.21.2",
-    "jwt-decode": "^4.0.0"
+    "jwt-decode": "^4.0.0",
+    "supertest": "^7.1.0"
   }
 }
