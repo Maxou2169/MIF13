@@ -10,6 +10,8 @@ import ConfigProvider from "../dao/config.dao"
 
 export const handleInitPerimetre = (req : Request, res : Response) => {
 	const perimeterToSet = req.body;
+
+	console.log(perimeterToSet);
     
 	if (!isPerimeter(perimeterToSet)) {
 		res.status(400).send("Mauvais pérmiètre ou DTO founi.");
@@ -19,7 +21,7 @@ export const handleInitPerimetre = (req : Request, res : Response) => {
 	const confProvider = new ConfigProvider();
 	confProvider.update({perimeter: perimeterToSet})
     
-	res.status(200);
+	res.status(200).json({ message: "Perimètre enregistré" });
 }
 
 export const handleSetTTLInitial = (req : Request, res : Response) => {
@@ -33,7 +35,7 @@ export const handleSetTTLInitial = (req : Request, res : Response) => {
 	const confProvider = new ConfigProvider();
 	confProvider.update({initialTTL: ttlToSet.ttl})
     
-	res.status(200);
+	res.status(200).json({ message: "TTL enregistré" });
 }
 
 export const handleSetEspecePlayer = (req : Request, res : Response) => {
@@ -53,7 +55,7 @@ export const handleSetEspecePlayer = (req : Request, res : Response) => {
 	const userDao = new UserDao();
 	userDao.updateUser(req.user.login, {role: roleToSet.role})
     
-	res.status(200);
+	res.sendStatus(200);
 }
 
 /**
