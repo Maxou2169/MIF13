@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { CAS_URL } from "../constants";
-import jwtDecode from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 import Role from "../models/roles.model";
 import User from "../models/user.model";
 import UserDao from "../dao/user.dao";
