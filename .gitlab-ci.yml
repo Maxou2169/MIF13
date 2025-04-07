@@ -72,11 +72,7 @@ build_api:
     - npm run build
     - cp -r dist/* ../binaries_
     - cp package.json package-lock.json ../binaries_
-    - npm i -D
-    - npm run build
-    - cp -r dist/* ../binaries_
-    - cp package.json package-lock.json ../binaries_
-
+    
 build_spa:
   stage: build
   image: node
