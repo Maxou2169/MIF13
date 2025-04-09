@@ -161,8 +161,6 @@ deploy_api:
         cd /opt/express
         npm install --omit=dev
         pm2 start app.js
-        npm install --omit=dev
-        pm2 start app.js
       "
 
 deploy_spa:
