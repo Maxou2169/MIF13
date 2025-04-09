@@ -1,4 +1,5 @@
 variables:
+  MAX_RETRIES: 4
   PM2_APP_NAME: "app"
 
 cache:
@@ -113,6 +114,7 @@ build_admin:
 deploy_cas:
   stage: deploy
   image: alpine:latest
+  retry: $MAX_RETRIES
   dependencies:
     - build_cas
   only:
@@ -136,6 +138,7 @@ deploy_cas:
 deploy_api:
   stage: deploy
   image: alpine:latest
+  retry: $MAX_RETRIES
   dependencies:
     - build_api
   only:
@@ -166,6 +169,7 @@ deploy_api:
 deploy_spa:
   stage: deploy
   image: alpine:latest
+  retry: $MAX_RETRIES
   dependencies:
   - build_spa
   only:
@@ -190,6 +194,7 @@ deploy_spa:
 deploy_admin:
   stage: deploy
   image: alpine:latest
+  retry: $MAX_RETRIES
   dependencies:
   - build_admin
   only:
