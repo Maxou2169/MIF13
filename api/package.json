@@ -8,7 +8,7 @@
     "lint-check": "npx eslint src/",
     "start": "npx tsx src/app.ts",
     "dev": "npx tsx watch src/app.ts",
-    "build": "tsc",
+    "build": "tsc && node fix-import-extensions.js",
     "test": "tsx node_modules/jasmine/bin/jasmine"
   },
   "repository": {
