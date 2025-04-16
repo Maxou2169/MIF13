@@ -1,23 +1,71 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+import { RouterLink, RouterView, useRouter } from 'vue-router';
+import HelloWorld from './components/HelloWorld.vue';
+import Login from './components/Login.vue';
+import { ref } from 'vue';
+
+
+const CAS_URL = "http://localhost:8080";
+
+const logged = ref(!!sessionStorage.getItem("JWT_TOKEN"));
+const errorMessage = ref("");
+
+const router = useRouter();
+
+async function handleLogin({ login, password }: { login: string; password: string }) {
+  try {
+    const req = await fetch(`${CAS_URL}/login`, {
+      method: "POST",
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ login, password })
+    });
+
+    if (req.status !== 204) {
+      errorMessage.value = "Erreur lors de la connexion";
+      return;
+    }
+
+    const token = req.headers.get("Authorization");
+    if (!token) {
+      errorMessage.value = "Aucun token reçu. Veuillez réessayer.";
+      return;
+    }
+
+    sessionStorage.setItem("JWT_TOKEN", token.split(" ")[1]);
+    logged.value = true;
+    errorMessage.value = "";
+    router.push('/map');
+  } catch (err) {
+    console.error("Erreur de requête :", err);
+    errorMessage.value = "Erreur de connexion au serveur.";
+  }
+}
+
+function handleLogout() {
+  sessionStorage.removeItem("JWT_TOKEN");
+  logged.value = false;
+  router.push('/');
+}
+
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
-
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
+  <main>
+    <div v-if="logged">
+      <HelloWorld msg="Vous êtes connecté !" />
+      <p>Bienvenue sur l'application.</p>
+      <button @click="handleLogout">Déconnexion</button>
     </div>
-  </header>
-
-  <RouterView />
+    <div v-else>
+      <HelloWorld msg="Veuillez vous connecter." />
+      <Login message="Connectez-vous pour continuer" :messageError="errorMessage" @loginEvent="handleLogin" />
+    </div>
+    <RouterView />
+  </main>
 </template>
 
 <style scoped>
