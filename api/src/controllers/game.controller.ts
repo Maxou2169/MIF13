@@ -19,8 +19,6 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 		return;
 	}
 
-	const r = resourceDAO.getAllResources()
-
 	const updated = resourceDAO.updatePosition(resourceId, position);
 	if (!updated){
 		res.status(404).json({ error: "GeoResource not found" });
@@ -94,8 +92,6 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 		const newTTL = new Date(vitrine.vitrineTTL.getTime() - 1000 * 10);
         vitrine.vitrineTTL = newTTL;
 		resourceDAO.updateResource(vitrine);
-		/*(resourceUser as Personne).vitrinesTraitees++;
-		resourceDAO.updateResource(resourceUser)*/
 	}
 	else if (resource.role === Role.VOLEUR) { // Cas Voleur
 		if (resourceUser.role === Role.POLICIER) {
