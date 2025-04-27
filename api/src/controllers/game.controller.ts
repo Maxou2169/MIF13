@@ -90,7 +90,7 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 			return;
 		}
 		const newTTL = new Date(vitrine.vitrineTTL.getTime() - 1000 * 10);
-        vitrine.vitrineTTL = newTTL;
+		vitrine.vitrineTTL = newTTL;
 		resourceDAO.updateResource(vitrine);
 	}
 	else if (resource.role === Role.VOLEUR) { // Cas Voleur
