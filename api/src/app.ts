@@ -9,7 +9,7 @@ import cors from "cors";
 const app = express();
 
 app.use(cors({
-	origin: "http://localhost:8081",
+	origin: ["http://localhost:8081", "http://localhost:5173"],
 	methods: ["GET", "POST", "PUT", "DELETE"],
 	allowedHeaders: ["Content-Type", "Authorization"],
 }));

@@ -1,64 +1,32 @@
 <script setup lang="ts">
-import { RouterLink, RouterView, useRouter } from 'vue-router';
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import HelloWorld from './components/HelloWorld.vue';
 import Login from './components/Login.vue';
-import { ref } from 'vue';
 
-
-const CAS_URL = "http://localhost:8080";
-
-const logged = ref(!!sessionStorage.getItem("JWT_TOKEN"));
-const errorMessage = ref("");
-
+const logged = ref(!!sessionStorage.getItem('JWT_TOKEN'));
+const errorMessage = ref('');
 const router = useRouter();
 
-async function handleLogin({ login, password }: { login: string; password: string }) {
-  try {
-    const req = await fetch(`${CAS_URL}/login`, {
-      method: "POST",
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ login, password })
-    });
-
-    if (req.status !== 204) {
-      errorMessage.value = "Erreur lors de la connexion";
-      return;
-    }
-
-    const token = req.headers.get("Authorization");
-    if (!token) {
-      errorMessage.value = "Aucun token reçu. Veuillez réessayer.";
-      return;
-    }
-
-    sessionStorage.setItem("JWT_TOKEN", token.split(" ")[1]);
-    logged.value = true;
-    errorMessage.value = "";
-    router.push('/map');
-  } catch (err) {
-    console.error("Erreur de requête :", err);
-    errorMessage.value = "Erreur de connexion au serveur.";
-  }
+function handleLogin({ token, login }: { token: string; login: string }) {
+  sessionStorage.setItem('JWT_TOKEN', token);
+  sessionStorage.setItem('login', login);
+  logged.value = true;
+  router.push('/map');
 }
 
 function handleLogout() {
-  sessionStorage.removeItem("JWT_TOKEN");
+  sessionStorage.removeItem('JWT_TOKEN');
   logged.value = false;
   router.push('/');
 }
-
 </script>
 
 <template>
-
-  <main>
+  <main class="app-container">
     <div v-if="logged">
       <HelloWorld msg="Vous êtes connecté !" />
-      <p>Bienvenue sur l'application.</p>
-      <button @click="handleLogout">Déconnexion</button>
+      <button class="btn-logout" @click="handleLogout">Déconnexion</button>
     </div>
     <div v-else>
       <HelloWorld msg="Veuillez vous connecter." />
@@ -67,6 +35,7 @@ function handleLogout() {
     <RouterView />
   </main>
 </template>
+
 
 <style scoped>
 header {
@@ -128,6 +97,18 @@ nav a:first-of-type {
 
     padding: 1rem 0;
     margin-top: 1rem;
+  }
+
+  .btn-logout {
+    position: fixed; 
+    bottom: 50px;
+    padding: 10px 20px;
+    font-size: 16px;
+    color: #fff;
+    background-color: #dc3545; 
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
   }
 }
 </style>

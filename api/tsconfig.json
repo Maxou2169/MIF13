@@ -3,7 +3,7 @@
         "moduleResolution": "node",
         "skipLibCheck": true,
         "target": "es2020",
-        "rootDir": ".",        
+        "rootDir": "../",        
         "outDir": "./dist",    
         "esModuleInterop": true,
         "strict": true,
@@ -12,7 +12,7 @@
     "include": [
         "src/**/*",           
         "test/**/*.ts"        
-    ],
+, "../spa/client/src/utils.ts"    ],
     "exclude": [
         "node_modules"        
     ]

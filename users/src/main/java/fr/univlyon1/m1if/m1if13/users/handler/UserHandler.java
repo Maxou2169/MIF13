@@ -75,7 +75,7 @@ public class UserHandler {
             return created(URI.create("users/" + userId)).build();
         } catch (NameAlreadyBoundException e) {
             userResourceService.updateUser(userId, user, origin);
-            return noContent().build();
+            return noContent().header("user", userId).build();
         }
     }
 

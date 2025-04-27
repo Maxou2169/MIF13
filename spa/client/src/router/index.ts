@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import MyMapView from '@/views/MyMapView.vue'
+import UpdateUser from '@/views/UpdateUserView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -9,6 +10,12 @@ const router = createRouter({
       name: 'map',
       component: MyMapView,
       meta: { requiresAuth: true }
+    },
+    {
+      path: '/update-user',
+      name: 'update-user',
+      component: UpdateUser,
+      meta: { requiresAuth: true },
     },
   ],
 })

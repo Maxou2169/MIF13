@@ -14,11 +14,12 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const position: Position = req.body;
 
-
 	if (!position || typeof position[0] !== "number" || typeof position[1] !== "number") {
 		res.status(400).json({ error: "Invalid position object" });
 		return;
 	}
+
+	const r = resourceDAO.getAllResources()
 
 	const updated = resourceDAO.updatePosition(resourceId, position);
 	if (!updated){
@@ -52,6 +53,9 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const { operationType } = req.body;
 
+	console.log(resourceId)
+	console.log(operationType)
+
 	if (!operationType) {
 		res.status(400).json({ error: "Invalid operation type" });
 		return;
@@ -69,28 +73,31 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	}
 
 	const resourceUser = resourceDAO.getResource(req.user.login);
+	console.log(resourceDAO.getAllResources())
 
 	if (!resourceUser?.position) {
 		res.status(400).json({ error: "User position not found" });
 		return;
 	}
-
-
 	const distance = UtilsPositionDAO.getDistanceInMeters(resource.position, resourceUser.position);
 	if (distance > MAX_DISTANCE_METERS) {
 		res.status(403).json({ error: `User too far from resource (${distance.toFixed(2)}m)` });
 		return
 	}
 
-	if (resource.role === Role.VITRINE) {
+	if (resource.role === Role.VITRINE) { // Cas Vitrine
 		const vitrine = resource as Vitrine;
 		if (vitrine.vitrineTTL <= new Date()) {
 			res.status(400).json({ error: "Vitrine has expired" });
 			return;
 		}
+		const newTTL = new Date(vitrine.vitrineTTL.getTime() - 1000 * 10);
+        vitrine.vitrineTTL = newTTL;
 		resourceDAO.updateResource(vitrine);
+		/*(resourceUser as Personne).vitrinesTraitees++;
+		resourceDAO.updateResource(resourceUser)*/
 	}
-	else if (resource.role === Role.VOLEUR) {
+	else if (resource.role === Role.VOLEUR) { // Cas Voleur
 		if (resourceUser.role === Role.POLICIER) {
 			const voleur = resource as Personne;
 			voleur.position = undefined;
