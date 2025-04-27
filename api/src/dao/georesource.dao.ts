@@ -6,10 +6,10 @@ const resources: Map<string, GeoResource> = new Map();
 export default class GeoResourceDAO {
 
 	constructor() {
-        mockGeoResources.forEach(resource => {
-            resources.set(resource.id, resource);
-        });
-    }
+		mockGeoResources.forEach(resource => {
+			resources.set(resource.id, resource);
+		});
+	}
 
 	public addResource(resource: GeoResource): void {
 		resources.set(resource.id, resource);
