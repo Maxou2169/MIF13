@@ -30,6 +30,6 @@ export const geoMockData: GeoResource[] = [
 
 export const localPlayer = {
     id: 'joueur',
-    position: [45.765000, 4.835000],
+    position: [45.765000, 4.835000] as [number, number],
     role: Role.POLICIER,
   };

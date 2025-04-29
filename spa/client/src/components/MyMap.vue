@@ -17,28 +17,33 @@
 import { onMounted, ref } from 'vue';
 import { map, tileLayer, marker, rectangle } from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { geoMockData, localPlayer } from '@/mocks/geoMockData';
 import { SERVER_EXPRESS } from '@/constants';
 import { calculateDistance } from '@/utils';
 import VitrineInfo from './VitrineInfo.vue';
 import { useRoute } from 'vue-router';
 
+import { useZRRStore } from '@/stores/zrrBounds';
+import { useGeoDataStore } from '@/stores/geoData';
+import { useLocalPlayerStore } from '@/stores/localPlayer';
+import type { Position } from '@/models/georesource.model';
+
 let mymap: any;
 let localPlayerMarker: any;
 let updateInterval: any;
-const nearbyVitrine = ref<{ id: string; ttl: number } | null>(null);
+const nearbyVitrine = ref<{ id: string; ttl: number } | null>(null); // TODO Switch to computed based on local player and
 
 // Ajout ZRR
-const zrrBounds: [[number, number], [number, number]] = [
-      [45.750000, 4.800000],
-      [45.770000, 4.850000],
-    ];
+const { zrrBounds } = useZRRStore();
+const { geoRessources } = useGeoDataStore();
+const { localPlayer, setPosition } = useLocalPlayerStore();
 
+console.log(geoRessources);
 const route = useRoute();
 
 const checkProximityToVitrines = () => {
   if (route.path !== '/map') return;
-  geoMockData
+
+  geoRessources
     .filter((resource) => resource.role === 'VITRINE')
     .forEach((vitrine) => {
       const distance = calculateDistance(localPlayer.position as [number, number], vitrine.position as [number, number]);
@@ -77,31 +82,14 @@ const updateVitrineStatus = async (vitrineId: string, operationType: string) => 
 }
 
 // Simulation mouvement joueur local
-const simulateLocalPlayerMovement = () => {
+const getLocalPlayerPosition = () : Position => { // TODO Passer à une récup par GPS
   const randomOffset = () => (Math.random() - 0.5) * 0.001;
-  localPlayer.position[0] += randomOffset();
-  localPlayer.position[1] += randomOffset();
-};
 
-// Envoie position vers server express
-const sendLocalPlayerPosition = async () => {
-  try {
-    const response = await fetch(`${SERVER_EXPRESS}/game/resources/${localPlayer.id}/position`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
-      },
-      body: JSON.stringify(localPlayer.position)
-    });
+  const pos : [number, number] = [...localPlayer.position];
+  pos[0] += randomOffset();
+  pos[1] += randomOffset();
 
-    if (!response.ok) {
-      const error = await response.json();
-      console.error('Erreur lors de l\'envoi de la position:', error);
-    }
-  } catch (error) {
-    console.error('Erreur réseau lors de l\'envoi de la position:', error);
-  }
+  return pos;
 };
 
 onMounted(() => {
@@ -135,13 +123,13 @@ onMounted(() => {
 
     // Maj coordonnées joueur local
     updateInterval = setInterval(() => {
-      simulateLocalPlayerMovement();
-      localPlayerMarker.setLatLng(localPlayer.position as [number, number]);
-      sendLocalPlayerPosition();
+      const newPos = getLocalPlayerPosition();
+      localPlayerMarker.setLatLng(newPos as [number, number]);
+      setPosition(newPos);
       checkProximityToVitrines();
     }, 5000);
 
-    const token = sessionStorage.getItem("JWT_TOKEN");
+    const token = sessionStorage.getItem("JWT_TOKEN"); // TODO isoler dans une JWT util
     console.log(token)
     let loggedUserSpecies = '';
     if (token) {
@@ -156,7 +144,7 @@ onMounted(() => {
     rectangle(zrrBounds, { color: 'red', weight: 2 }).addTo(mymap).bindPopup('Zone à Risque Restreinte (ZRR)');
 
     // Joueurs
-    geoMockData
+    geoRessources
       .filter((item) => item.role === loggedUserSpecies)
       .forEach((player) => {
         marker(player.position as [number, number])
@@ -164,19 +152,19 @@ onMounted(() => {
           .bindPopup(`<strong>${player.id}</strong><br>Rôle : ${player.role}`);
       });
 
-      // Vitrine
-      geoMockData
-      .filter((item) => item.role === 'VITRINE')
-      .forEach((vitrine) => {
-        const ttl = (vitrine as any).vitrineTTL;
-        const ttlMessage = ttl && new Date(ttl) > new Date()
-          ? `TTL restant : ${Math.round((new Date(ttl).getTime() - Date.now()) / 1000)} secondes`
-          : 'Pillée/Fermée';
+    // Vitrine
+    geoRessources
+    .filter((item) => item.role === 'VITRINE')
+    .forEach((vitrine) => {
+      const ttl = (vitrine as any).vitrineTTL;
+      const ttlMessage = ttl && new Date(ttl) > new Date()
+        ? `TTL restant : ${Math.round((new Date(ttl).getTime() - Date.now()) / 1000)} secondes`
+        : 'Pillée/Fermée';
 
-        marker(vitrine.position as [number, number])
-          .addTo(mymap)
-          .bindPopup(`<strong>${vitrine.id}</strong><br>${ttlMessage}`);
-      });
+      marker(vitrine.position as [number, number])
+        .addTo(mymap)
+        .bindPopup(`<strong>${vitrine.id}</strong><br>${ttlMessage}`);
+    });
       
   } else {
     console.error("L'élément #map n'a pas été trouvé.");
