@@ -8,6 +8,10 @@ Ce projet contient les sources à utiliser pour les TP de M1IF13 pour l'année 2
   - Ethan PEGEOT 12105678
   - Maxence BANEGAS 12101340
 
+## Accès aux différentes APIs
+- **User:** https://192.168.75.103:8443/
+- **Express**: https://192.168.75.103/api/game/ et https://192.168.75.103/api/admin/ 
+
 ## TP1 & TP2
 
 ### Fichiers
@@ -17,6 +21,8 @@ Ce projet contient les sources à utiliser pour les TP de M1IF13 pour l'année 2
 ### Accès à Swagger
 - [Swagger UI (local)](http://localhost:8080/swagger-ui.html)
 - [OpenAPI YAML (local)](http://localhost:8080/v3/api-docs.yaml)
+- [Swagger UI (VM)](https://192.168.75.103:8443/swagger-ui.html)
+- [OpenAPI YAML (VM)](https://192.168.75.103:8443/v3/api-docs.yaml)
 
 ## TP3
 
