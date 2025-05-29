@@ -30,17 +30,11 @@
     -->
 
       <!-- Personnes -->
-      <l-marker 
+      <CustomMapMarker 
         v-for="geoRessource in personnesWithPosition"
-        :latLng="geoRessource.position"
+        :personne="geoRessource"
       >
-        <LPopup>
-          <div>
-            {{ geoRessource.id }} <br />
-            {{ geoRessource.vitrinesTraitees }} vitrines traitées
-          </div>
-        </LPopup>
-      </l-marker>
+      </CustomMapMarker>
 
 
       <!-- Vitrines -->
@@ -76,6 +70,8 @@ import { isPersonne, isVitrine, type GeoResource, type Personne, type Position, 
 import { useLocalPlayerStore, type NoNullOrUndefined } from "@/stores/localPlayer";
 import { useGeoDataStore } from "@/stores/geoData";
 import { calculateDistance } from "@/utils";
+import CustomMapMarker from "./CustomMapMarker.vue";
+import VitrineInfo from "./VitrineInfo.vue";
 
 const DISTANCE_MAX_VITRINES = 50;
 
@@ -130,7 +126,7 @@ let intervalId : number;
 
 export default {
   components: {
-    LMap, LTileLayer, LRectangle, LMarker, LPopup
+    LMap, LTileLayer, LRectangle, LMarker, LPopup, CustomMapMarker, VitrineInfo
   },
   data() {
     return {

@@ -11,8 +11,8 @@ import fr.univlyon1.m1if.m1if13.users.model.User;
  * @param species L'espèce de l'utilisateur
  */
 @JacksonXmlRootElement(localName = "user")
-public record UserResponseDto(String login, Species species) {
+public record UserResponseDto(String login, Species species, String imageUrl) {
     public static UserResponseDto of(User user) {
-        return new UserResponseDto(user.getLogin(), user.getSpecies());
+        return new UserResponseDto(user.getLogin(), user.getSpecies(), user.getImage());
     }
 }

@@ -1,7 +1,12 @@
 <template>
     <div class="vitrine-info">
-      <p>Vous êtes proche de la vitrine : <strong>{{ vitrine.id }}</strong></p>
-      <p>TTL restant : <strong>{{ vitrine.ttlSec }}</strong> secondes</p>
+      <div v-if="!processed">
+        <p>Vous êtes proche de la vitrine : <strong>{{ vitrine.id }}</strong></p>
+        <p>TTL restant : <strong>{{ vitrine.ttlSec }}</strong> secondes</p>
+      </div>
+      <div v-else>
+        <p>Bravo d'avoir géré cette vitrine!</p>
+      </div>
     </div>
   </template>
   
@@ -19,11 +24,13 @@ export default {
   },
   data() {
     return {
-      geoRessourcesStore: useGeoDataStore()
+      geoRessourcesStore: useGeoDataStore(),
+      processed: false
     }
   },
   async created() {
-    this.geoRessourcesStore.traiterVitrine(this.vitrine);
+    await this.geoRessourcesStore.traiterVitrine(this.vitrine);
+    this.processed = true;
   }
 }
   </script>
