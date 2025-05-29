@@ -1,5 +1,5 @@
 import { Request, Response } from "express"
-import { Position, Vitrine, Personne } from "../models/georesource.model";
+import { Position, Vitrine, Personne, isPosition } from "../models/georesource.model";
 import GeoResourceDAO from "../dao/georesource.dao";
 import Role from "../models/roles.model";
 import zrrDao from "../dao/zrr.dao";
@@ -12,9 +12,9 @@ const resourceDAO = new GeoResourceDAO();
 // Mise a jour de la position d un joueur
 export const handleSetPosJoueur = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
-	const position: Position = req.body;
+	const position = req.body;
 
-	if (!position || typeof position[0] !== "number" || typeof position[1] !== "number") {
+	if (!isPosition(position)) {
 		res.status(400).json({ error: "Invalid position object" });
 		return;
 	}
@@ -92,21 +92,16 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 		const newTTL = new Date(vitrine.vitrineTTL.getTime() - 1000 * 10);
 		vitrine.vitrineTTL = newTTL;
 		resourceDAO.updateResource(vitrine);
-	}
-	else if (resource.role === Role.VOLEUR) { // Cas Voleur
+	} else if (resource.role === Role.VOLEUR) { // Cas Voleur
 		if (resourceUser.role === Role.POLICIER) {
 			const voleur = resource as Personne;
 			voleur.position = undefined;
 			resourceDAO.updateResource(voleur);
-		}
-		else
-		{
+		} else {
 			res.status(400).json({ error: "User is not a policeman" });
 			return;
 		}
-	}
-	else
-	{
+	} else {
 		res.status(400).json({ error: "GeoResource is not a vitrine or a thief" });
 		return;
 	}

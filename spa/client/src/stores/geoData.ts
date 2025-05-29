@@ -1,11 +1,43 @@
-import { ref, type Ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { GeoResource } from '@/models/georesource.model';
+import { isPersonne, type GeoResource, type Personne, type Vitrine } from '@/models/georesource.model';
 import { geoMockData } from '@/mocks/geoMockData';
+import { SERVER_EXPRESS } from '@/constants';
 
-export const useGeoDataStore = defineStore('geoData', () => {
-    const geoRessources : Ref<GeoResource[], GeoResource[]> = ref(geoMockData); // TODO LOADER API + refresh
-
-    return { geoRessources };
+export const useGeoDataStore = defineStore('geoData', {
+    state: () => ({
+        geoRessources : geoMockData as GeoResource[]
+    }),
+    actions: {
+        async getFromAPI() {
+            try {
+                const req = await fetch(`${SERVER_EXPRESS}/game/resources`, {
+                    headers: {
+                        'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
+                    },
+                });
+                
+                if (!req.ok)
+                    throw new Error("Erreur lors de la récupération de la ZRR");
+                    
+                const ressources = await req.json();
+                console.log("New ressources fetched : ", ressources);
+                this.$state.geoRessources = ressources as GeoResource[];
+            } catch (e) {
+                console.error(e instanceof Error ? e.message : 'Unknown error');
+            }
+        },
+        async traiterVitrine(vitrine : Vitrine) {
+            const req = await fetch(`${SERVER_EXPRESS}/game/resources/${vitrine.id}/`, {
+                method: "POST",
+                headers: {
+                    'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
+                },
+            });
+        }
+    },
+    getters: {
+        currentPlayer: (state) : Personne | null => {
+            return state.geoRessources.filter(isPersonne).filter(gr => gr.id === sessionStorage.get("login"))?.[0];
+        }
+    }
 })
-  

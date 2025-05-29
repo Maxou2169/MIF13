@@ -17,6 +17,7 @@ function handleLogin({ token, login }: { token: string; login: string }) {
 
 function handleLogout() {
   sessionStorage.removeItem('JWT_TOKEN');
+  sessionStorage.removeItem("login")
   logged.value = false;
   router.push('/');
 }

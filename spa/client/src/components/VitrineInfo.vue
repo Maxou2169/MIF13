@@ -1,17 +1,31 @@
 <template>
     <div class="vitrine-info">
-      <p>Vous êtes proche de la vitrine : <strong>{{ vitrineId }}</strong></p>
-      <p>TTL restant : <strong>{{ ttl }}</strong> secondes</p>
+      <p>Vous êtes proche de la vitrine : <strong>{{ vitrine.id }}</strong></p>
+      <p>TTL restant : <strong>{{ vitrine.ttlSec }}</strong> secondes</p>
     </div>
   </template>
   
-  <script setup lang="ts">
-  import { defineProps } from 'vue';
-  
-  defineProps({
-    vitrineId: String,
-    ttl: Number,
-  });
+  <script lang="ts">
+import { useGeoDataStore } from '@/stores/geoData';
+import { type Vitrine } from '@/models/georesource.model';
+
+
+export default {
+  props: {
+    vitrine: {
+      type: Object as () => Vitrine & { ttlSec: number },
+      required: true
+    }
+  },
+  data() {
+    return {
+      geoRessourcesStore: useGeoDataStore()
+    }
+  },
+  async created() {
+    this.geoRessourcesStore.traiterVitrine(this.vitrine);
+  }
+}
   </script>
   
   <style scoped>

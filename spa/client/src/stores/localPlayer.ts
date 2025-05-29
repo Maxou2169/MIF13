@@ -1,38 +1,37 @@
-import { ref, type Ref } from 'vue'
 import { defineStore } from 'pinia'
-import type { GeoResource, Position } from '@/models/georesource.model';
-import { localPlayer as lpmock } from '@/mocks/geoMockData';
+import type { GeoResource, Personne, Position } from '@/models/georesource.model';
+import { localPlayer, localPlayer as lpmock } from '@/mocks/geoMockData';
 import { SERVER_EXPRESS } from '@/constants';
 
-type NoNullOrUndefined<T> = {
-    [K in keyof T]-?: Exclude<T[K], null | undefined>;
-  };
-  
+export type NoNullOrUndefined<T> = {
+  [K in keyof T]-?: Exclude<T[K], null | undefined>;
+};
 
-export const useLocalPlayerStore = defineStore('localPLayer', () => {
-    const localPlayer : Ref<NoNullOrUndefined<GeoResource>, NoNullOrUndefined<GeoResource>> = ref(lpmock); // TODO LOADER API + refresh
-
-    const setPosition = async (newPos : Position) => {
-        try {
-            const response = await fetch(`${SERVER_EXPRESS}/game/resources/${localPlayer.value.id}/position`, {
-              method: 'PUT',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
-              },
-              body: JSON.stringify(newPos)
-            });
+export const useLocalPlayerStore = defineStore('localPlayer', {
+  state: () => ({
+    localPlayer: lpmock as NoNullOrUndefined<Personne>,
+  }),
+  actions: {
+    async setPosition(newPos : Position) {
+      try {
+        const response = await fetch(`${SERVER_EXPRESS}/game/resources/${sessionStorage.getItem("login")}/position`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
+          },
+          body: JSON.stringify(newPos)
+        });
         
-            if (!response.ok) {
-              const error = await response.json();
-              console.error('Erreur lors de l\'envoi de la position:', error);
-            }
-          } catch (error) {
-            console.error('Erreur réseau lors de l\'envoi de la position:', error);
-          }
-          localPlayer.value.position = newPos;
+        if (!response.ok) {
+          const error = await response.json();
+          
+          console.error('Erreur lors de l\'envoi de la position:', error);
+        }
+      } catch (error) {
+        console.error('Erreur réseau lors de l\'envoi de la position:', error);
+      }
+      this.$state.localPlayer.position = newPos;
     }
-
-    return { localPlayer, setPosition };
+  }
 })
-  
