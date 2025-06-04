@@ -123,6 +123,7 @@ function getCenterAndZoom(
 let watchId: number;
 let voleurInterval: number;
 let wakeLock: WakeLockSentinel | null = null;
+let apiInterval: number;
 
 async function requestWakeLock() {
   try {
@@ -215,6 +216,10 @@ export default {
       }
     );
 
+    apiInterval = setInterval(async () => {
+      await this.geoDataStore.getFromAPI();
+    }, 5000);
+
     voleurInterval = setInterval(async () => {
       const capturedVoleur = await this.geoDataStore.getVoleur();
       if (capturedVoleur) {
@@ -239,6 +244,9 @@ export default {
     }
     if (voleurInterval !== undefined) {
       clearInterval(voleurInterval);
+    }
+    if (apiInterval !== undefined) {
+      clearInterval(apiInterval);
     }
     releaseWakeLock();
   },
@@ -303,182 +311,6 @@ export default {
   }
 }
 }
-/*
-import { onMounted, ref, watch } from 'vue';
-import { map, tileLayer, marker, rectangle, Rectangle, Map, Marker } from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { SERVER_EXPRESS } from '@/constants';
-import { calculateDistance } from '@/utils';
-import VitrineInfo from './VitrineInfo.vue';
-import { useRoute } from 'vue-router';
-
-import { useZRRStore } from '@/stores/zrrBounds';
-import { useGeoDataStore } from '@/stores/geoData';
-import { useLocalPlayerStore } from '@/stores/localPlayer';
-import type { Perimeter, Position } from '@/models/georesource.model';
-
-let mymap: Map;
-let localPlayerMarker: Marker;
-let updateInterval: number;
-const nearbyVitrine = ref<{ id: string; ttl: number } | null>(null); // TODO Switch to computed based on local player and
-
-// Ajout ZRR
-const { zrrBounds } = useZRRStore();
-const { geoRessources } = useGeoDataStore();
-const { localPlayer, setPosition } = useLocalPlayerStore();
-
-console.log(geoRessources);
-const route = useRoute();
-
-const checkProximityToVitrines = () => {
-  if (route.path !== '/map') return;
-
-  geoRessources
-    .filter((resource) => resource.role === 'VITRINE')
-    .forEach((vitrine) => {
-      const distance = calculateDistance(localPlayer.position as [number, number], vitrine.position as [number, number]);
-      if (distance <= 5) {
-        const ttl = Math.round((new Date((vitrine as any).vitrineTTL).getTime() - Date.now()) / 1000);
-        if (ttl > 0) {
-          nearbyVitrine.value = { id: vitrine.id, ttl };
-          updateVitrineStatus(nearbyVitrine.value.id, 'operation')
-        } else {
-          nearbyVitrine.value = null; // TTL expiré
-        }
-      }
-    });
-  };
-
-const updateVitrineStatus = async (vitrineId: string, operationType: string) => {
-  try {
-    const response = await fetch(`${SERVER_EXPRESS}/game/resources/${nearbyVitrine.value?.id}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
-      },
-      body: JSON.stringify({ operationType })
-    });
-
-    if (response.ok) {
-      console.log('Vitrine mise à jour')
-    } else {
-      const error = await response.json();
-      console.error('Erreur lors du traitement de la vitrine:', error);
-    }
-  } catch (error) {
-    console.error('Erreur réseau lors du traitement de la vitrine:', error);
-  }
-}
-
-// Simulation mouvement joueur local
-const getLocalPlayerPosition = () : Position => { // TODO Passer à une récup par GPS
-  const randomOffset = () => (Math.random() - 0.5) * 0.001;
-
-  const pos : [number, number] = [...localPlayer.position];
-  pos[0] += randomOffset();
-  pos[1] += randomOffset();
-
-  return pos;
-};
-
-let rect : Rectangle;
-
-const updateRectangle = (zrrBounds : Perimeter | null) => {
-  if (!zrrBounds) return;
-  if (rect)
-    rect.remove();
-
-  rect = rectangle(zrrBounds, { color: 'red', weight: 2 }).addTo(mymap).bindPopup('Zone à Risque Restreinte (ZRR)');
-}
-
-// Update zrrBounds or mymap if changed
-watch(
-  [() => zrrBounds.value, () => mymap],
-  ([newBounds, newMap]: [Perimeter | null, Map | undefined]) => {
-    console.log("Watch called!", newBounds, newMap);
-
-    if (newBounds && newMap) {
-      newMap.fitBounds(newBounds);
-      updateRectangle(newBounds);
-    }
-  },
-  { immediate: true }
-);
-
-onMounted(() => {
-  const mapElement = document.getElementById('map');
-  if (!mapElement) {
-    console.error("L'élément #map n'a pas été trouvé.");
-    return;
-  }
-
-  mymap = map(mapElement);
-
-  tileLayer(
-    'https://api.mapbox.com/v4/mapbox.satellite/{z}/{x}/{y}@2x.jpg90?access_token=pk.eyJ1IjoieGFkZXMxMDExNCIsImEiOiJjbGZoZTFvbTYwM29sM3ByMGo3Z3Mya3dhIn0.df9VnZ0zo7sdcqGNbfrAzQ',
-    {
-      maxZoom: 22,
-      minZoom: 1,
-      attribution:
-        'Map data &copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors, ' +
-        '<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>, ' +
-        'Imagery © <a href="https://www.mapbox.com/">Mapbox</a>',
-      id: 'mapbox/streets-v11',
-      tileSize: 512,
-      zoomOffset: -1,
-    }
-  ).addTo(mymap);
-
-  localPlayerMarker = marker(localPlayer.position as [number, number])
-    .addTo(mymap)
-    .bindPopup(`<strong>${localPlayer.id}</strong><br>Rôle : ${localPlayer.role}`)
-    .openPopup();
-
-  // Maj coordonnées joueur local
-  updateInterval = setInterval(() => {
-    const newPos = getLocalPlayerPosition();
-    localPlayerMarker.setLatLng(newPos as [number, number]);
-    setPosition(newPos);
-    checkProximityToVitrines();
-  }, 5000);
-
-  const token = sessionStorage.getItem("JWT_TOKEN"); // TODO isoler dans une JWT util
-  console.log(token)
-  let loggedUserSpecies = '';
-  if (token) {
-    try {
-      const decodedToken = JSON.parse(atob(token.split('.')[1]));
-      loggedUserSpecies = decodedToken.species;
-    } catch (error) {
-      console.error('Erreur lors du décodage du token:', error);
-    }
-  }
-  
-  // Joueurs
-  geoRessources
-    .filter((item) => item.role === loggedUserSpecies)
-    .forEach((player) => {
-      marker(player.position as [number, number])
-        .addTo(mymap)
-        .bindPopup(`<strong>${player.id}</strong><br>Rôle : ${player.role}`);
-    });
-
-  // Vitrine
-  geoRessources
-  .filter((item) => item.role === 'VITRINE')
-  .forEach((vitrine) => {
-    const ttl = (vitrine as any).vitrineTTL;
-    const ttlMessage = ttl && new Date(ttl) > new Date()
-      ? `TTL restant : ${Math.round((new Date(ttl).getTime() - Date.now()) / 1000)} secondes`
-      : 'Pillée/Fermée';
-
-    marker(vitrine.position as [number, number])
-      .addTo(mymap)
-      .bindPopup(`<strong>${vitrine.id}</strong><br>${ttlMessage}`);
-  });
-});
-*/
 </script>
 
 <style scoped>

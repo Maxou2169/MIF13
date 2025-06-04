@@ -55,7 +55,7 @@ export const handleGetRessourcesGeoloc = (req: Request, res: Response) => {
 			return (resource as Vitrine).vitrineTTL > now; // Vérifie si la vitrine est encore active
 		}
 
-		return resource.role !== userRole;
+		return resource.role === userRole;
 	});
 
 	res.status(200).json(resources);
