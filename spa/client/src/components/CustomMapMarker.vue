@@ -35,7 +35,7 @@ export default {
         }
     },
     data: () =>  ({
-        playerImageUrl : "/favicon.ico"
+        playerImageUrl : "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png"
     }),
     async created() {
         const req = await fetch(`${API_BASE_URL}/users/${this.personne.id}/picture`, {
