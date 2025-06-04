@@ -22,9 +22,9 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 	const resource = resourceDAO.getResource(resourceId);
 	if (resource && resource.role === Role.VOLEUR && (resource as Personne).capture === true) {
 		console.log("Voleur capturé, position non modifiable");
-        res.status(410).json({ error: "You are captured and cannot change your position." });
-        return;
-    }
+		res.status(410).json({ error: "You are captured and cannot change your position." });
+		return;
+	}
 
 	const updated = resourceDAO.updatePosition(resourceId, position);
 	if (!updated){
@@ -46,9 +46,9 @@ export const handleGetRessourcesGeoloc = (req: Request, res: Response) => {
 		if (!resource.position) return false; // Exclure les ressources sans position
 		if (resource.role === Role.VOLEUR || resource.role === Role.POLICIER) {
 			if(resource.role === Role.VOLEUR )
-				{
-					if ((resource as Personne).capture === true) return false; // Exclure les voleurs capturés
-				}
+			{
+				if ((resource as Personne).capture === true) return false; // Exclure les voleurs capturés
+			}
 			return resource.role === userRole; // Exclure les joueurs de l'espèce opposée
 		}
 		if (resource.role === Role.VITRINE) {
@@ -137,45 +137,45 @@ export const handleGetLimitesZRR = (_req : Request, res : Response) => {
 }
 
 export const handleGetVoleur = (req: Request, res: Response) => {
-    const user = resourceDAO.getResource(req.user.login);
+	const user = resourceDAO.getResource(req.user.login);
 
-    if (!user?.position) {
-        res.status(400).json({ error: "User position not found" });
-        return;
-    }
+	if (!user?.position) {
+		res.status(400).json({ error: "User position not found" });
+		return;
+	}
 
-    if (user.role === Role.POLICIER) {
-        const voleurs = resourceDAO.getAllResources().filter(resource => {
-            if (resource.role === Role.VOLEUR) {
-                if (user.position && resource.position && (resource as Personne).capture !== true) {
-                    const distance = UtilsPositionDAO.getDistanceInMeters(user.position, resource.position);
-                    return distance <= MAX_DISTANCE_METERS;
-                }
-                return false;
-            }
-            return false;
-        });
+	if (user.role === Role.POLICIER) {
+		const voleurs = resourceDAO.getAllResources().filter(resource => {
+			if (resource.role === Role.VOLEUR) {
+				if (user.position && resource.position && (resource as Personne).capture !== true) {
+					const distance = UtilsPositionDAO.getDistanceInMeters(user.position, resource.position);
+					return distance <= MAX_DISTANCE_METERS;
+				}
+				return false;
+			}
+			return false;
+		});
 
-        res.status(200).json(voleurs);
-        return;
-    }
+		res.status(200).json(voleurs);
+		return;
+	}
 
-    res.status(403).json({ error: "User is not a policeman" });
+	res.status(403).json({ error: "User is not a policeman" });
 };
 
 export const handleCaptureVoleur = (req: Request, res: Response) => {
-    const { resourceId } = req.params;
+	const { resourceId } = req.params;
 
-    const resource = resourceDAO.getResource(resourceId);
-    if (!resource) {
-        res.status(404).json({ error: "Voleur not found" });
-        return;
-    }
+	const resource = resourceDAO.getResource(resourceId);
+	if (!resource) {
+		res.status(404).json({ error: "Voleur not found" });
+		return;
+	}
 
-    if (resource.role !== Role.VOLEUR) {
-        res.status(400).json({ error: "Resource is not a thief" });
-        return;
-    }
+	if (resource.role !== Role.VOLEUR) {
+		res.status(400).json({ error: "Resource is not a thief" });
+		return;
+	}
 
 	const voleur = resource as Personne;
 	if(voleur.position !== undefined) {
@@ -183,6 +183,6 @@ export const handleCaptureVoleur = (req: Request, res: Response) => {
     	resourceDAO.updateResource(voleur);
 	}
 
-    res.status(200).json({ message: "Voleur capturé avec succès", voleur });
+	res.status(200).json({ message: "Voleur capturé avec succès", voleur });
 };
   
