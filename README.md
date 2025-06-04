@@ -39,4 +39,4 @@ Les tests d'API sont réalisés en utilisant Supertest et Jasmine. Les Endpoints
 - Capture des joueurs : est-ce que les joueurs recoivent de l'API l'ensemble des geoRessources (et derrière n'affichent que sur la map ceux de la même espèce?), est-ce qu'on fait un endpoint spécial pour?
   - Sinon est-ce qu'on doti faire des endpoints suppélmentaires?
 - Pour un joueur capturé, qu'est-ce qui se passe? On affiche juste un "dommage fin de partie" et on le renvoie sur une autre page?
-  
+- Contenu de `operation` 

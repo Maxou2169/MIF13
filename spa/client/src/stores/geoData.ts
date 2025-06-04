@@ -26,14 +26,16 @@ export const useGeoDataStore = defineStore('geoData', {
                 console.error(e instanceof Error ? e.message : 'Unknown error');
             }
         },
-        async traiterVitrine(vitrine : Vitrine) {
+        async traiterVitrine(vitrine : Vitrine) : Promise<boolean> {
             const req = await fetch(`${SERVER_EXPRESS}/game/resources/${vitrine.id}/`, {
                 method: "POST",
                 headers: {
                     'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
                 },
-                body : "VITRINE" // TODO Comprendre et changer ce qu'il faut mettre ici
+                body : JSON.stringify({operationType: "VITRINE"}) // TODO Comprendre et changer ce qu'il faut mettre ici
             });
+
+            return req.ok;
         }
     },
     getters: {

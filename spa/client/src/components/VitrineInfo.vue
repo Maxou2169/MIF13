@@ -29,8 +29,7 @@ export default {
     }
   },
   async created() {
-    await this.geoRessourcesStore.traiterVitrine(this.vitrine);
-    this.processed = true;
+    this.processed = await this.geoRessourcesStore.traiterVitrine(this.vitrine);
   }
 }
   </script>
