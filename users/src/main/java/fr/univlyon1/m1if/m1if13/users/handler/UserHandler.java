@@ -88,4 +88,14 @@ public class UserHandler {
             return notFound().build();
         }
     }
+
+
+    public ServerResponse getPicture(ServerRequest request) {
+        String userId = request.pathVariable("userId");
+        try {
+            return ok().body(this.userResourceService.getPicture(userId));
+        } catch (NameNotFoundException e) {
+            return status(HttpStatus.NOT_FOUND).build();
+        }
+    }
 }

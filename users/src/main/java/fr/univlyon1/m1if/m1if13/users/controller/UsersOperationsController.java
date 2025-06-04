@@ -119,7 +119,7 @@ public class UsersOperationsController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-
-        
     }
+
+
 }

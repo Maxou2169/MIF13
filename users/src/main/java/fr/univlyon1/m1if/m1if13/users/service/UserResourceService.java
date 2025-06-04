@@ -56,4 +56,9 @@ public class UserResourceService {
     public void deleteUser(String login) throws NameNotFoundException {
         userDao.deleteById(login);
     }
+
+    public URI getPicture(String login) throws NameNotFoundException {
+        User u = userDao.findOne(login);
+        return URI.create(u.getImage());
+    }
 }
