@@ -115,7 +115,6 @@ public class UserRouter {
             .GET("/users", userHandler::getAllUsers)
             .POST("/users", userHandler::createUser)
             .GET("/users/{userId}", userHandler::getUser)
-            .GET("/users/{userId}/picture", userHandler::getPicture)
             .PUT("/users/{userId}", userHandler::updateUser)
             .DELETE("/users/{userId}", userHandler::deleteUser)
             .build();

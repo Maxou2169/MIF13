@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import javax.naming.AuthenticationException;
 import javax.naming.NameNotFoundException;
+import java.net.URI;
 import java.util.Date;
 
 /**

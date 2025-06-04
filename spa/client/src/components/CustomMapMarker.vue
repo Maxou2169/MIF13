@@ -38,7 +38,7 @@ export default {
         playerImageUrl : "/favicon.ico"
     }),
     async created() {
-        const req = await fetch(`${API_BASE_URL}/users/${this.personne.id}`, {
+        const req = await fetch(`${API_BASE_URL}/users/${this.personne.id}/picture`, {
           headers: {
               'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
           },
