@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2>Carte</h2>
-    <l-map :zoom="zoom" :center="center" :useGlobalLeaflet="false" style="height: 500px; width: 100%;">
+    <l-map :zoom="zoom" :center="center" :useGlobalLeaflet="false" style="height: 500px; width: 100%;" id="map">
       <l-tile-layer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         layer-type="base"
@@ -123,6 +123,7 @@ const getLocalPlayerPosition = (prevPos : Position) : Position => { // TODO Pass
 };
 
 let intervalId : number;
+let ttlIntervalId : number;
 
 export default {
   components: {
@@ -134,19 +135,28 @@ export default {
       localPlayerStore: useLocalPlayerStore(),
       geoDataStore: useGeoDataStore(),
       isPersonne,
-      isVitrine
+      isVitrine,
+      now: Date.now() // Add this to trigger reactivity
     }
   },
   async created() {
     await this.zrrBoundsStore.fetchZRRBounds();
+    
+    // Existing interval
     intervalId = setInterval(() => {
       // Loop
       this.localPlayerStore.setPosition(getLocalPlayerPosition(this.localPlayerStore.localPlayer.position));
       this.geoDataStore.getFromAPI();
     }, 5000);
+    
+    // Add a new interval for TTL updates
+    ttlIntervalId = setInterval(() => {
+      this.now = Date.now(); // Update timestamp to trigger computed property
+    }, 1000);
   },
   deactivated() {
-      clearInterval(intervalId);
+    clearInterval(intervalId);
+    clearInterval(ttlIntervalId); // Clear the TTL interval too
   },
   computed: {
     zoom() : number {
@@ -162,8 +172,15 @@ export default {
     personnesWithPosition() : NoNullOrUndefined<Personne>[] {
       return this.geoDataStore.geoRessources.filter(isPersonne).filter(p => p.position) as NoNullOrUndefined<Personne>[];
     },
-    vitrinesWithSecondsTTL() : Array<Vitrine & { ttlSec: number }> {
-      return this.geoDataStore.geoRessources.filter(isVitrine).map(v => ({...v, ttlSec: Math.round((new Date(v.vitrineTTL).getTime() - Date.now()) / 1000)}));
+    vitrinesWithSecondsTTL(): Array<Vitrine & { ttlSec: number }> {
+      // Use ttlUpdateTimestamp in calculation to ensure reactivity
+      const now = this.now ? Date.now() : Date.now();
+      return this.geoDataStore.geoRessources
+        .filter(isVitrine)
+        .map(v => ({
+          ...v, 
+          ttlSec: Math.round((new Date(v.vitrineTTL).getTime() - now) / 1000)
+        }));
     },
     vitrineProche() : Vitrine & { ttlSec: number } {
       return this.vitrinesWithSecondsTTL
