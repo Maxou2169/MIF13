@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { isPersonne, type GeoResource, type Personne, type Vitrine } from '@/models/georesource.model';
 import { geoMockData } from '@/mocks/geoMockData';
 import { SERVER_EXPRESS } from '@/constants';
+import { useRouter } from 'vue-router';
 
 export const useGeoDataStore = defineStore('geoData', {
     state: () => ({
@@ -19,7 +20,7 @@ export const useGeoDataStore = defineStore('geoData', {
                 
                 if (!req.ok)
                     throw new Error("Erreur lors de la récupération de la ZRR");
-                    
+
                 const ressources = await req.json();
                 console.log("New ressources fetched : ", ressources);
                 this.$state.geoRessources = ressources as GeoResource[];
@@ -53,6 +54,10 @@ export const useGeoDataStore = defineStore('geoData', {
                 }
         
                 const voleurs = await req.json();
+                if (!Array.isArray(voleurs) || voleurs.length === 0) {
+                    console.warn("Aucun voleur à capturer pour le moment.");
+                    return false;
+                }
                 console.log("Voleurs récupérés : ", voleurs);
         
                 // Parcourt les voleurs et les capture

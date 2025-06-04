@@ -121,6 +121,36 @@ function getCenterAndZoom(
 
 
 let watchId: number;
+let voleurInterval: number;
+let wakeLock: WakeLockSentinel | null = null;
+
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      console.log('Wake lock activé');
+      wakeLock.addEventListener('release', () => {
+        console.log('Wake lock libéré automatiquement');
+        wakeLock = null;
+      });
+    }
+  } catch (err) {
+    console.error('Erreur lors de la demande de wake lock :', err);
+  }
+}
+
+async function releaseWakeLock() {
+  if (wakeLock !== null) {
+    try {
+      await wakeLock.release();
+      wakeLock = null;
+      console.log('Wake lock libéré manuellement');
+    } catch (err) {
+      console.error('Erreur lors de la libération du wake lock :', err);
+    }
+  }
+}
+
 
 export default {
   components: {
@@ -145,24 +175,35 @@ export default {
     watchId = navigator.geolocation.watchPosition(
       async (pos) => {
         const newPosition: Position = [pos.coords.latitude, pos.coords.longitude];
-
         if (
           !lastPosition ||
           newPosition[0] !== lastPosition[0] ||
           newPosition[1] !== lastPosition[1]
         ) {
-          await this.localPlayerStore.setPosition(newPosition);
+          const pos = await this.localPlayerStore.setPosition(newPosition);
+          if (!pos) {
+            console.error("La promesse a échoué ou retourné une valeur fausse.");
+            this.$router.push('/capture');
+            return;
+          }
           await this.geoDataStore.getFromAPI();
           const capturedVoleur = await this.geoDataStore.getVoleur();
           if(capturedVoleur)
         {
-          this.captureMessage = `Voleur(s) capturé(s) : ${this.geoDataStore.capturedThievesList.join(', ')}`;
+          if (navigator.vibrate) {
+            navigator.vibrate(200);
+          }
+          if(this.localPlayerStore.localPlayer.role === 'POLICIER')
+          {
+            this.captureMessage = `Voleur(s) capturé(s) : ${this.geoDataStore.capturedThievesList.join(', ')}`;
           setTimeout(() => {
               this.captureMessage = "";
           }, 5000);
+          }
         }
           lastPosition = newPosition;
         }
+        await requestWakeLock();
       },
       (err) => {
         console.warn("Erreur géoloc :", err);
@@ -174,7 +215,34 @@ export default {
       }
     );
 
+    voleurInterval = setInterval(async () => {
+      const capturedVoleur = await this.geoDataStore.getVoleur();
+      if (capturedVoleur) {
+        if (navigator.vibrate) {
+            navigator.vibrate(200);
+        }
+        if(this.localPlayerStore.localPlayer.role === 'POLICIER')
+          {
+            this.captureMessage = `Voleur(s) capturé(s) : ${this.geoDataStore.capturedThievesList.join(', ')}`;
+          setTimeout(() => {
+              this.captureMessage = "";
+          }, 5000);
+        }
+      }
+    }, 5000);
+
   },
+
+  beforeUnmount() {
+    if (watchId !== undefined) {
+      navigator.geolocation.clearWatch(watchId);
+    }
+    if (voleurInterval !== undefined) {
+      clearInterval(voleurInterval);
+    }
+    releaseWakeLock();
+  },
+
   deactivated() {
     if (watchId !== undefined) {
       navigator.geolocation.clearWatch(watchId);
@@ -216,13 +284,19 @@ export default {
       this.longPressTimeout = null;
     }
   },
-  onMapLongPress(e: any) {
+  async onMapLongPress(e: any) {
     const latlng = e.latlng;
 
     const rawPos = this.localPlayerStore.localPlayer.position;
 
     this.localPlayerStore.calibrateOffset(rawPos, [latlng.lat, latlng.lng]);
 
+    const pos = await this.localPlayerStore.setPosition([latlng.lat, latlng.lng]);
+    if (!pos) {
+      console.error("La promesse a échoué ou retourné une valeur fausse.");
+      this.$router.push('/capture');
+      return;
+    }
     this.geoDataStore.getVoleur();
 
     alert(`Calibration GPS faite (lat,long) : ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`);

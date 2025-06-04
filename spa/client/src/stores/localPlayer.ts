@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { GeoResource, Personne, Position } from '@/models/georesource.model';
 import { localPlayer, localPlayer as lpmock } from '@/mocks/geoMockData';
 import { SERVER_EXPRESS } from '@/constants';
+import { useRouter } from 'vue-router';
 
 export type NoNullOrUndefined<T> = {
   [K in keyof T]-?: Exclude<T[K], null | undefined>;
@@ -13,7 +14,7 @@ export const useLocalPlayerStore = defineStore('localPlayer', {
     offset: [0, 0] as [number, number],
   }),
   actions: {
-    async setPosition(rawPos: Position) {
+    async setPosition(rawPos: Position) : Promise<boolean> {
       const correctedPos: Position = [
         rawPos[0] + this.offset[0],
         rawPos[1] + this.offset[1]
@@ -28,6 +29,11 @@ export const useLocalPlayerStore = defineStore('localPlayer', {
           },
           body: JSON.stringify(correctedPos)
         });
+
+        if(response.status === 410)
+        {
+          return false;
+        }
         
         if (!response.ok) {
           const error = await response.json();
@@ -38,9 +44,10 @@ export const useLocalPlayerStore = defineStore('localPlayer', {
       }
 
       this.$state.localPlayer.position = correctedPos;
+      return true;
     },
 
-    calibrateOffset(measuredPos: Position, referencePos: Position) {
+    calibrateOffset(measuredPos: Position, referencePos: Position) { //TODO Réecrire pour set position moyenne
       this.offset = [
         referencePos[0] - measuredPos[0],
         referencePos[1] - measuredPos[1]
