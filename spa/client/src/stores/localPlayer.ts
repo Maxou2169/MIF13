@@ -10,9 +10,15 @@ export type NoNullOrUndefined<T> = {
 export const useLocalPlayerStore = defineStore('localPlayer', {
   state: () => ({
     localPlayer: lpmock as NoNullOrUndefined<Personne>,
+    offset: [0, 0] as [number, number],
   }),
   actions: {
-    async setPosition(newPos : Position) {
+    async setPosition(rawPos: Position) {
+      const correctedPos: Position = [
+        rawPos[0] + this.offset[0],
+        rawPos[1] + this.offset[1]
+      ];
+
       try {
         const response = await fetch(`${SERVER_EXPRESS}/game/resources/${sessionStorage.getItem("login")}/position`, {
           method: 'PUT',
@@ -20,18 +26,26 @@ export const useLocalPlayerStore = defineStore('localPlayer', {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
           },
-          body: JSON.stringify(newPos)
+          body: JSON.stringify(correctedPos)
         });
         
         if (!response.ok) {
           const error = await response.json();
-          
           console.error('Erreur lors de l\'envoi de la position:', error);
         }
       } catch (error) {
         console.error('Erreur réseau lors de l\'envoi de la position:', error);
       }
-      this.$state.localPlayer.position = newPos;
+
+      this.$state.localPlayer.position = correctedPos;
+    },
+
+    calibrateOffset(measuredPos: Position, referencePos: Position) {
+      this.offset = [
+        referencePos[0] - measuredPos[0],
+        referencePos[1] - measuredPos[1]
+      ];
+      console.log('Calibration offset mise à jour :', this.offset);
     }
   }
 })

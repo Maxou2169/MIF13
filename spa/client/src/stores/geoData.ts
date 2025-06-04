@@ -5,7 +5,8 @@ import { SERVER_EXPRESS } from '@/constants';
 
 export const useGeoDataStore = defineStore('geoData', {
     state: () => ({
-        geoRessources : geoMockData as GeoResource[]
+        geoRessources : geoMockData as GeoResource[],
+        capturedThieves: [] as string[]
     }),
     actions: {
         async getFromAPI() {
@@ -36,11 +37,54 @@ export const useGeoDataStore = defineStore('geoData', {
             });
 
             return req.ok;
+        },
+        async getVoleur(): Promise<boolean> {
+            try {
+                const req = await fetch(`${SERVER_EXPRESS}/game/thieves`, {
+                    method: "GET",
+                    headers: {
+                        'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
+                    }
+                });
+
+                if(req.status === 404) {
+                    console.warn("Aucun voleur à capturer pour le moment.");
+                    return false;
+                }
+        
+                const voleurs = await req.json();
+                console.log("Voleurs récupérés : ", voleurs);
+        
+                // Parcourt les voleurs et les capture
+                for (const voleur of voleurs) {
+                    const captureReq = await fetch(`${SERVER_EXPRESS}/game/thieves/${voleur.id}/capture`, {
+                        method: "POST",
+                        headers: {
+                            'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
+                        }
+                    });
+        
+                    if (captureReq.ok) {
+                        console.log(`Voleur ${voleur.id} capturé avec succès`);
+                        this.capturedThieves.push(voleur.id);
+                    } else {
+                        console.error(`Erreur lors de la capture du voleur ${voleur.id}`);
+                    }
+                }
+        
+                return true;
+            } catch (error) {
+                console.error("Erreur réseau lors de la récupération ou de la capture des voleurs :", error);
+                return false;
+            }
         }
     },
     getters: {
         currentPlayer: (state) : Personne | null => {
             return state.geoRessources.filter(isPersonne).filter(gr => gr.id === sessionStorage.get("login"))?.[0];
+        },
+        capturedThievesList: (state): string[] => {
+            return state.capturedThieves; // Retourne la liste des voleurs capturés
         }
     }
 })
