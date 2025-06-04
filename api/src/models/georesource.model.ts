@@ -37,3 +37,8 @@ export interface Personne extends GeoResource {
     role: Role.POLICIER | Role.VOLEUR;
     vitrinesTraitees: number; // Seulement pour voleur/policier
 }
+
+export interface Voleur {
+    role: Role.VOLEUR
+    capture: boolean;
+}

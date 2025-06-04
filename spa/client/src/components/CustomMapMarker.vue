@@ -2,6 +2,9 @@
       <l-marker 
         :latLng="personne.position"
       >
+        <l-icon
+          :icon-url="playerImageUrl"
+        />
         <LPopup>
           <div>
             {{ personne.id }} <br />
@@ -15,7 +18,7 @@
 import { API_BASE_URL } from '@/constants';
 import type { Personne } from '@/models/georesource.model';
 import type { NoNullOrUndefined } from '@/stores/localPlayer';
-import { LMarker, LPopup } from '@vue-leaflet/vue-leaflet';
+import { LIcon, LMarker, LPopup } from '@vue-leaflet/vue-leaflet';
 
 interface CASUser {
   login : string,
@@ -24,7 +27,7 @@ interface CASUser {
 }
 
 export default {
-  components: { LMarker, LPopup },
+  components: { LMarker, LPopup, LIcon },
     props: {
         personne: {
             type: Object as () => NoNullOrUndefined<Personne>,

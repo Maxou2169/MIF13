@@ -25,7 +25,7 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 		return;
 	}
 
-	res.status(204).send();
+	res.status(204).json(resourceDAO.getResource(resourceId));
 }
 
 export const handleGetRessourcesGeoloc = (req: Request, res: Response) => {
@@ -33,6 +33,8 @@ export const handleGetRessourcesGeoloc = (req: Request, res: Response) => {
 	const now = new Date();
 
 	const resources = resourceDAO.getAllResources().filter(resource => {
+		if (resource.id === req.user.login) return true; // On retourne à l'utilisateur sa position
+
 		if (resource.role === Role.ADMIN) return false; // Exclure l'admin
 
 		if (resource.role === Role.VITRINE) {
@@ -55,7 +57,7 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	console.log(operationType)
 
 	if (!operationType) {
-		res.status(400).json({ error: "Invalid operation type" });
+		res.status(400).json({ error: "No operation has been provided in the body of the request" });
 		return;
 	}
 

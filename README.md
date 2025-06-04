@@ -32,3 +32,11 @@ A partir du moment ou une `Request` passe par l'`authenticationMiddleware`, la r
 ## Tests d'API avec Supertest et Jasmine
 
 Les tests d'API sont réalisés en utilisant Supertest et Jasmine. Les Endpoints admin ainsi que les pages statiques on été testés. Un token est récupéré dynamiquement avant les tests via une requête de login.
+
+
+# QUESTIONS
+
+- Capture des joueurs : est-ce que les joueurs recoivent de l'API l'ensemble des geoRessources (et derrière n'affichent que sur la map ceux de la même espèce?), est-ce qu'on fait un endpoint spécial pour?
+  - Sinon est-ce qu'on doti faire des endpoints suppélmentaires?
+- Pour un joueur capturé, qu'est-ce qui se passe? On affiche juste un "dommage fin de partie" et on le renvoie sur une autre page?
+  

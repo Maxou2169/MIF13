@@ -32,6 +32,7 @@ export const useGeoDataStore = defineStore('geoData', {
                 headers: {
                     'Authorization': `Bearer ${sessionStorage.getItem('JWT_TOKEN')}`,
                 },
+                body : "VITRINE" // TODO Comprendre et changer ce qu'il faut mettre ici
             });
         }
     },

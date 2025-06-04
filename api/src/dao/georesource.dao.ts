@@ -23,7 +23,7 @@ export default class GeoResourceDAO {
 		const resource = resources.get(resourceId);
 		if (!resource) return false;
 
-		resource.position = [position[0], position[1]];
+		resource.position = position;
 		resources.set(resourceId, resource);
 		return true;
 	}

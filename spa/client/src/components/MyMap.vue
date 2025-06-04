@@ -73,7 +73,7 @@ import { calculateDistance } from "@/utils";
 import CustomMapMarker from "./CustomMapMarker.vue";
 import VitrineInfo from "./VitrineInfo.vue";
 
-const DISTANCE_MAX_VITRINES = 50;
+const DISTANCE_MAX_VITRINES = 150;
 
 // Calculate center and zoom for a rectangle in Leaflet
 // rectangle: [[north, west], [south, east]]
@@ -114,7 +114,7 @@ function getCenterAndZoom(
 }
 
 const getLocalPlayerPosition = (prevPos : Position) : Position => { // TODO Passer à une récup par GPS
-  const randomOffset = () => (Math.random() - 0.5) * 0.001;
+  const randomOffset = () => (Math.random() - 0.5) * 0.005;
 
   prevPos[0] += randomOffset();
   prevPos[1] += randomOffset();
