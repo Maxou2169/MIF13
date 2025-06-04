@@ -42,7 +42,7 @@ export const handleGetRessourcesGeoloc = (req: Request, res: Response) => {
 		}
 
 		// Afficher tous sauf les joueurs de l'espèce opposée
-		return resource.role !== userRole;
+		return resource.role === userRole;
 	});
 
 	res.status(200).json(resources);
