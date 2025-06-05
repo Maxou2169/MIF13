@@ -134,7 +134,7 @@ deploy_cas:
         cd /opt/tomcat/webapps
         rm -rf users ROOT.war || true
       "
-    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/users.war $SERVER_USER@$SERVER_IP:/opt/tomcat/webapps
+    - scp -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY -r binaries_/ROOT.war $SERVER_USER@$SERVER_IP:/opt/tomcat/webapps
 
 deploy_api:
   stage: deploy
