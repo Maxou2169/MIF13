@@ -5,6 +5,7 @@ import Role from "../models/roles.model";
 import User from "../models/user.model";
 import UserDao from "../dao/user.dao";
 import GeoResourceDAO from "../dao/georesource.dao";
+import { Personne } from "../models/georesource.model";
 
 interface JwtPayload {
 	sub: string;
@@ -28,8 +29,9 @@ const loadUser = (user : User) : User => {
 		if ([Role.POLICIER, Role.VOLEUR].includes(user.role))
 			rDao.addResource({
 				id: user.login,
-				role: user.role
-			})
+				role: user.role,
+				vitrinesTraitees: 0
+			} as Personne)
 		return user;
 	}
 	return storedUser;

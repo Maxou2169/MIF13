@@ -1,8 +1,15 @@
 import { GeoResource, Position } from "../models/georesource.model";
+import { mockGeoResources } from "../mocks/mocksData";
 
 const resources: Map<string, GeoResource> = new Map();
 
 export default class GeoResourceDAO {
+
+	constructor() {
+		mockGeoResources.forEach(resource => {
+			resources.set(resource.id, resource);
+		});
+	}
 
 	public addResource(resource: GeoResource): void {
 		resources.set(resource.id, resource);
@@ -16,7 +23,7 @@ export default class GeoResourceDAO {
 		const resource = resources.get(resourceId);
 		if (!resource) return false;
 
-		resource.position = [position[0], position[1]];
+		resource.position = position;
 		resources.set(resourceId, resource);
 		return true;
 	}

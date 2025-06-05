@@ -1,9 +1,12 @@
-import { Position } from "../models/georesource.model";
+import { Perimeter, Position } from "../models/georesource.model";
 
 class ZRRDAO {
-	private zrrLimits: Position[] | null = null;
+	private zrrLimits: Perimeter | null = [
+		[45.750000, 4.800000],
+		[45.770000, 4.850000],
+	];
 
-	setZRRLimits(limits: Position[]) {
+	setZRRLimits(limits: Perimeter) {
 		if (limits.length === 2) {
 			this.zrrLimits = limits;
 		}

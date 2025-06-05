@@ -57,6 +57,8 @@ public class AuthorizationFilter extends HttpFilter {
             if (url[0].equals("users")) {
                 if (url[1].equals(userId)) {
                     chain.doFilter(request, response);
+                } else if (url.length >= 3 && url[2].equals("picture")) {
+                    chain.doFilter(request, response);
                 } else {
                     response.sendError(HttpServletResponse.SC_FORBIDDEN, "Vous n'avez pas accès aux informations de cet utilisateur.");
                 }

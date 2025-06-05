@@ -36,4 +36,5 @@ export interface Vitrine extends GeoResource {
 export interface Personne extends GeoResource {
     role: Role.POLICIER | Role.VOLEUR;
     vitrinesTraitees: number; // Seulement pour voleur/policier
+    capture?: boolean;
 }

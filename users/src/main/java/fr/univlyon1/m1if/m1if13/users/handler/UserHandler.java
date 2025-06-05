@@ -75,7 +75,7 @@ public class UserHandler {
             return created(URI.create("users/" + userId)).build();
         } catch (NameAlreadyBoundException e) {
             userResourceService.updateUser(userId, user, origin);
-            return noContent().build();
+            return noContent().header("user", userId).build();
         }
     }
 
@@ -86,6 +86,16 @@ public class UserHandler {
             return noContent().build();
         } catch (NameNotFoundException e) {
             return notFound().build();
+        }
+    }
+
+
+    public ServerResponse getPicture(ServerRequest request) {
+        String userId = request.pathVariable("userId");
+        try {
+            return ok().body(this.userResourceService.getPicture(userId));
+        } catch (NameNotFoundException e) {
+            return status(HttpStatus.NOT_FOUND).build();
         }
     }
 }
