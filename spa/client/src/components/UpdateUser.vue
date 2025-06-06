@@ -12,15 +12,6 @@
         <input id="password" type="password" placeholder="Entrez un nouveau mot de passe" />
       </div>
 
-      <div class="form-group">
-        <label for="roles">Rôle</label>
-        <select id="roles">
-          <option v-if="isAdmin" value="ADMIN">Admin</option>
-          <option value="VOLEUR">Voleur</option>
-          <option value="POLICIER">Policier</option>
-        </select>
-      </div>
-
       <button type="submit" class="btn-submit">Mettre à jour</button>
     </form>
   </div>
@@ -51,6 +42,7 @@ onMounted(() => {
 });
 
 const userId = sessionStorage.getItem('login');
+const species = sessionStorage.getItem('species');
 
 const updateUser = async () => {
   try {
@@ -63,7 +55,7 @@ const updateUser = async () => {
       body: JSON.stringify({
         login: (document.getElementById('login') as HTMLInputElement)?.value,
         password: (document.getElementById('password') as HTMLInputElement)?.value,
-        species: (document.getElementById('roles') as HTMLInputElement)?.value,
+        species: species,
       }),
     });
     if (res.ok) {
