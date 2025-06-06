@@ -22,7 +22,7 @@ const parseJwt = (jwt : string) : User  => ({
 
 const loadUser = (user : User) : User => {
 	const uDao = new UserDao();
-	const rDao =  new GeoResourceDAO();
+	const rDao =  GeoResourceDAO.getInstance();
 	const storedUser = uDao.getUserById(user.login);
 	if (storedUser === undefined) {
 		uDao.createUser(user);

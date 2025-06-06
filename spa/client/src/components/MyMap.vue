@@ -79,7 +79,7 @@ import { calculateDistance } from "@/utils";
 import CustomMapMarker from "./CustomMapMarker.vue";
 import VitrineInfo from "./VitrineInfo.vue";
 
-const DISTANCE_MAX_VITRINES = 150;
+const DISTANCE_MAX_VITRINES = 100;
 
 // Calculate center and zoom for a rectangle in Leaflet
 // rectangle: [[north, west], [south, east]]

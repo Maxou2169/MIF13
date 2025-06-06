@@ -1,6 +1,6 @@
 import { GeoResource, Personne, Vitrine } from "../models/georesource.model";
 import Role from "../models/roles.model";
-
+/*
 export const mockGeoResources: GeoResource[] = [
     {
     	id: "vitrine-1",
@@ -31,4 +31,4 @@ export const mockGeoResources: GeoResource[] = [
     	position: [45.765000, 4.835000],
     	role: Role.POLICIER,
     } as Personne,
-];
+];*/

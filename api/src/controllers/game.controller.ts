@@ -5,7 +5,7 @@ import Role from "../models/roles.model";
 import ConfigProvider from "../dao/config.dao";
 import UtilsPositionDAO from "../dao/utilsposition.dao";
 
-const MAX_DISTANCE_METERS = 3000;
+const MAX_DISTANCE_METERS = 100;
 
 const resourceDAO = GeoResourceDAO.getInstance();
 const confProvider = ConfigProvider.getInstance();

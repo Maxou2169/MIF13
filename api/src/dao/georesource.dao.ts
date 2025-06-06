@@ -1,16 +1,16 @@
 import { GeoResource, Position } from "../models/georesource.model";
-import { mockGeoResources } from "../mocks/mocksData";
+//import { mockGeoResources } from "../mocks/mocksData";
 
 export default class GeoResourceDAO {
 	private static instance: GeoResourceDAO;
 
 	private resources: Map<string, GeoResource> = new Map();
 
-	private constructor() {
+	/*private constructor() {
 		mockGeoResources.forEach(resource => {
 			this.resources.set(resource.id, resource);
 		});
-	}
+	}*/
 
 	public static getInstance(): GeoResourceDAO {
 		if (!GeoResourceDAO.instance) {
