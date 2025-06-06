@@ -2,17 +2,19 @@ import { Request, Response } from "express"
 import { Position, Vitrine, Personne, isPosition } from "../models/georesource.model";
 import GeoResourceDAO from "../dao/georesource.dao";
 import Role from "../models/roles.model";
-import zrrDao from "../dao/zrr.dao";
+import ConfigProvider from "../dao/config.dao";
 import UtilsPositionDAO from "../dao/utilsposition.dao";
 
 const MAX_DISTANCE_METERS = 3000;
 
-const resourceDAO = new GeoResourceDAO();
+const resourceDAO = GeoResourceDAO.getInstance();
+const confProvider = ConfigProvider.getInstance();
 
 // Mise a jour de la position d un joueur
 export const handleSetPosJoueur = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const position = req.body;
+	console.log(`Updating position for resource ${resourceId}:`, position);
 
 	if (!isPosition(position)) {
 		res.status(400).json({ error: "Invalid position object" });
@@ -31,6 +33,8 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 		res.status(404).json({ error: "GeoResource not found" });
 		return;
 	}
+
+	console.log(`Position updated for resource ${resourceId}:`, position);
 
 	res.status(204).json(resourceDAO.getResource(resourceId));
 }
@@ -126,7 +130,9 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 
 // Récupération des limites de la ZRR
 export const handleGetLimitesZRR = (_req : Request, res : Response) => {
-	const zrrLimits: Position[] | null = zrrDao.getZRRLimits();
+
+	const zrrLimits: Position[] | null = confProvider.getZRRLimits();
+
 
 	if (!zrrLimits || zrrLimits.length !== 2) {
 		res.status(404).json({ error: "No ZRR defined yet" });

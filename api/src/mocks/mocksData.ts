@@ -21,13 +21,13 @@ export const mockGeoResources: GeoResource[] = [
     	vitrinesTraitees: 5,
     } as Personne,
     {
-    	id: "voleur-1",
+    	id: "toto",
     	position: [45.780967, 4.868199],
     	role: Role.VOLEUR,
     	vitrinesTraitees: 2,
     } as Personne,
     {
-    	id: "joueur",
+    	id: "crs",
     	position: [45.765000, 4.835000],
     	role: Role.POLICIER,
     } as Personne,

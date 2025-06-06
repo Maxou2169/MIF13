@@ -16,7 +16,7 @@ export const handleInitPerimetre = (req : Request, res : Response) => {
 		return;
 	}
 
-	const confProvider = new ConfigProvider();
+	const confProvider = ConfigProvider.getInstance();
 	confProvider.update({perimeter: perimeterToSet})
     
 	res.status(200).json({ message: "Perimètre enregistré" });
@@ -30,7 +30,7 @@ export const handleSetTTLInitial = (req : Request, res : Response) => {
 		return;
 	}
 
-	const confProvider = new ConfigProvider();
+	const confProvider = ConfigProvider.getInstance();
 	confProvider.update({initialTTL: ttlToSet.ttl})
     
 	res.status(200).json({ message: "TTL enregistré" });
@@ -67,19 +67,20 @@ export const handleApparitionVitrine= (req : Request, res : Response) => {
 		return;
 	}
     
-	const config = new ConfigProvider().get();
-	const resDao = new GeoResourceDAO();
+	const resDao = GeoResourceDAO.getInstance();
 
 	let id; // generation d'un id aléatoire pour la vitrine
 	do {
 		id = "vitrine-" + hash("sha256", randomInt(100000000).toString(), "hex");
 	} while (resDao.getResource(id) !== undefined);
 
+	const confProvider = ConfigProvider.getInstance();
+
 	const vitrine : Vitrine = {
 		id,
 		position: posVitrine,
 		role: Role.VITRINE,
-		vitrineTTL: config.initialTTL
+		vitrineTTL: confProvider.get().initialTTL
 	}
 
 	resDao.addResource(vitrine);

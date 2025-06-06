@@ -19,7 +19,7 @@ export const useLocalPlayerStore = defineStore('localPlayer', {
         rawPos[0] + this.offset[0],
         rawPos[1] + this.offset[1]
       ];
-
+      console.log('Envoi de la position corrigée :', correctedPos);
       try {
         const response = await fetch(`${SERVER_EXPRESS}/game/resources/${sessionStorage.getItem("login")}/position`, {
           method: 'PUT',
@@ -29,6 +29,8 @@ export const useLocalPlayerStore = defineStore('localPlayer', {
           },
           body: JSON.stringify(correctedPos)
         });
+
+        console.log('Réponse du serveur:', response.status, response.statusText);
 
         if(response.status === 410)
         {

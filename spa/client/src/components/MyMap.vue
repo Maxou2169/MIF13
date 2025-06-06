@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2>Carte</h2>
-    <l-map id="map":zoom="zoom" :center="center" :useGlobalLeaflet="false" 
+    <l-map v-if="zrrBoundsStore.zrrBounds" id="map":zoom="zoom" :center="center" :useGlobalLeaflet="false" 
     @mousedown="onMapMouseDown"
     @mouseup="onMapMouseUp"
     @longpress="onMapLongPress">
@@ -155,15 +155,6 @@ async function releaseWakeLock() {
   }
 }
 
-const getLocalPlayerPosition = (prevPos : Position) : Position => { // TODO Passer à une récup par GPS
-  const randomOffset = () => (Math.random() - 0.5) * 0.005;
-
-  prevPos[0] += randomOffset();
-  prevPos[1] += randomOffset();
-
-  return prevPos;
-};
-
 export default {
   components: {
     LMap, LTileLayer, LRectangle, LMarker, LPopup, CustomMapMarker, VitrineInfo
@@ -193,6 +184,7 @@ export default {
           newPosition[0] !== lastPosition[0] ||
           newPosition[1] !== lastPosition[1]
         ) {
+          console.log("Nouvelle position GPS :", newPosition);
           const pos = await this.localPlayerStore.setPosition(newPosition);
           if (!pos) {
             console.error("La promesse a échoué ou retourné une valeur fausse.");
@@ -276,13 +268,18 @@ export default {
   },
   computed: {
     zoom() : number {
-      if (this.zrrBoundsStore.zrrBounds)
+      if (this.zrrBoundsStore.zrrBounds) {
+        console.log(this.zrrBoundsStore.zrrBounds);
         return getCenterAndZoom(this.zrrBoundsStore.zrrBounds).zoom;
+      }
       return 14;
     },
     center() : Position {
       if (this.zrrBoundsStore.zrrBounds)
+      {
+        console.log(this.zrrBoundsStore.zrrBounds);
         return getCenterAndZoom(this.zrrBoundsStore.zrrBounds).center;
+      }
       return [47.41322, -1.4];
     },
     personnesWithPosition() : NoNullOrUndefined<Personne>[] {
