@@ -2,12 +2,13 @@ import { Request, Response } from "express"
 import { Position, Vitrine, Personne, isPosition } from "../models/georesource.model";
 import GeoResourceDAO from "../dao/georesource.dao";
 import Role from "../models/roles.model";
-import zrrDao from "../dao/zrr.dao";
+import ConfigProvider from "../dao/config.dao";
 import UtilsPositionDAO from "../dao/utilsposition.dao";
 
-const MAX_DISTANCE_METERS = 3000;
+const MAX_DISTANCE_METERS = 100;
 
-const resourceDAO = new GeoResourceDAO();
+const resourceDAO = GeoResourceDAO.getInstance();
+const confProvider = ConfigProvider.getInstance();
 
 // Mise a jour de la position d un joueur
 export const handleSetPosJoueur = (req : Request, res : Response) => {
@@ -21,7 +22,6 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 
 	const resource = resourceDAO.getResource(resourceId);
 	if (resource && resource.role === Role.VOLEUR && (resource as Personne).capture === true) {
-		console.log("Voleur capturé, position non modifiable");
 		res.status(410).json({ error: "You are captured and cannot change your position." });
 		return;
 	}
@@ -31,6 +31,7 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 		res.status(404).json({ error: "GeoResource not found" });
 		return;
 	}
+
 
 	res.status(204).json(resourceDAO.getResource(resourceId));
 }
@@ -66,9 +67,6 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const { operationType } = req.body;
 
-	console.log(resourceId)
-	console.log(operationType)
-
 	if (!operationType) {
 		res.status(400).json({ error: "No operation has been provided in the body of the request" });
 		return;
@@ -86,7 +84,6 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	}
 
 	const resourceUser = resourceDAO.getResource(req.user.login);
-	console.log(resourceDAO.getAllResources())
 
 	if (!resourceUser?.position) {
 		res.status(400).json({ error: "User position not found" });
@@ -126,7 +123,9 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 
 // Récupération des limites de la ZRR
 export const handleGetLimitesZRR = (_req : Request, res : Response) => {
-	const zrrLimits: Position[] | null = zrrDao.getZRRLimits();
+
+	const zrrLimits: Position[] | null = confProvider.getZRRLimits();
+
 
 	if (!zrrLimits || zrrLimits.length !== 2) {
 		res.status(404).json({ error: "No ZRR defined yet" });

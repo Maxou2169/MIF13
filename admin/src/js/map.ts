@@ -1,4 +1,5 @@
 import * as L from "leaflet";
+import { API_URL } from "./constants"
 
 let mymap: L.Map;
 let isUpdating = false; // Flag pour éviter les boucles infinies
@@ -50,6 +51,15 @@ export default function initMap(): L.Map {
     // Clic sur la carte → mise à jour des champs
     mymap.on("click", (e) => {
         updateMap([e.latlng.lat, e.latlng.lng], mymap.getZoom());
+
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+    
+        // Ajouter un marqueur pour la vitrine
+        const vitrineMarker = L.marker([lat, lng]).addTo(mymap);
+        vitrineMarker.bindPopup(`Vitrine ajoutée à [${lat.toFixed(5)}, ${lng.toFixed(5)}]`).openPopup();
+
+        sendVitrines(lat, lng);
     });
 
     // Clic ou déplacement de la carte → mise à jour du formulaire
@@ -99,5 +109,27 @@ export function updateMap(latlng: L.LatLngExpression, zoom: number): boolean {
 	isUpdating = false;
 
 	return true;
+}
+
+export async function sendVitrines(lat: number, lng: number)
+{
+    const token = sessionStorage.getItem("JWT_TOKEN");
+    try {
+        const req = await fetch(`${API_URL}/admin/apparition-vitrine`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify([lat, lng]),
+        });
+        if (req.ok) {
+            alert('Vitrines envoyées avec succès');
+        } else {
+            alert('Erreur lors de l\'envoi des vitrines');
+        }
+    } catch (error) {
+        console.error('Erreur réseau lors de l\'envoi des vitrines :', error);
+    }
 }
 

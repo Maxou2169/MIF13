@@ -1,31 +1,41 @@
 import { Config } from "../models/config.model";
 import { Perimeter, Position } from "../models/georesource.model";
 
-const config : Config = {
-	initialTTL: new Date(Date.now() + 60 * 60 * 1000), // 1h
-};
-
 export default class ConfigProvider {
+	private static instance: ConfigProvider;
 
-	public get () : Config {
-		return config;
+	private config: Config = {
+		initialTTL: new Date(Date.now() + 60 * 60 * 1000), // 1h
+	};
+
+	private constructor() {}
+
+	public static getInstance(): ConfigProvider {
+		if (!ConfigProvider.instance) {
+			ConfigProvider.instance = new ConfigProvider();
+		}
+		return ConfigProvider.instance;
 	}
 
-	public update(c : Partial<Config>) {
-		Object.assign(config, c);
+	public get(): Config {
+		return this.config;
 	}
 
-	setZRRLimits(limits: Perimeter) {
+	public update(c: Partial<Config>) {
+		Object.assign(this.config, c);
+	}
+
+	public setZRRLimits(limits: Perimeter) {
 		if (limits.length === 2) {
-			config.perimeter = limits;
+			this.config.perimeter = limits;
 		}
 	}
 
-	getZRRLimits(): Position[] | null {
-		return config.perimeter ?? null;
+	public getZRRLimits(): Position[] | null {
+		return this.config.perimeter ?? null;
 	}
 
-	getConfig(): Config {
-		return config;
+	public getConfig(): Config {
+		return this.config;
 	}
 }

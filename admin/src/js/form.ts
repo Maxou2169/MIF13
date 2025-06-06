@@ -42,14 +42,20 @@ let resourceMarkers: L.Marker[] = []; // Stocker les marqueurs des ressources
 
 function setZrr(map: L.Map) {
 
-	const lat1 = parseFloat((document.getElementById("lat1") as HTMLInputElement).value);
-	const lon1 = parseFloat((document.getElementById("lon1") as HTMLInputElement).value);
-	const lat2 = parseFloat((document.getElementById("lat2") as HTMLInputElement).value);
-	const lon2 = parseFloat((document.getElementById("lon2") as HTMLInputElement).value);
+	let lat1 = parseFloat((document.getElementById("lat1") as HTMLInputElement).value);
+	let lon1 = parseFloat((document.getElementById("lon1") as HTMLInputElement).value);
+	let lat2 = parseFloat((document.getElementById("lat2") as HTMLInputElement).value);
+	let lon2 = parseFloat((document.getElementById("lon2") as HTMLInputElement).value);
 
 	if ([lat1, lon1, lat2, lon2].some(isNaN)) {
-		alert("Veuillez entrer des coordonnées valides.");
-		return;
+		const bounds = map.getBounds();
+        const northEast = bounds.getNorthEast();
+        const southWest = bounds.getSouthWest();
+
+        lat1 = northEast.lat;
+        lon1 = northEast.lng;
+        lat2 = southWest.lat;
+        lon2 = southWest.lng;
 	}
 
 	// Supprimer l'ancien rectangle
