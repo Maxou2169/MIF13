@@ -14,7 +14,6 @@ const confProvider = ConfigProvider.getInstance();
 export const handleSetPosJoueur = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const position = req.body;
-	console.log(`Updating position for resource ${resourceId}:`, position);
 
 	if (!isPosition(position)) {
 		res.status(400).json({ error: "Invalid position object" });
@@ -23,7 +22,6 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 
 	const resource = resourceDAO.getResource(resourceId);
 	if (resource && resource.role === Role.VOLEUR && (resource as Personne).capture === true) {
-		console.log("Voleur capturé, position non modifiable");
 		res.status(410).json({ error: "You are captured and cannot change your position." });
 		return;
 	}
@@ -34,7 +32,6 @@ export const handleSetPosJoueur = (req : Request, res : Response) => {
 		return;
 	}
 
-	console.log(`Position updated for resource ${resourceId}:`, position);
 
 	res.status(204).json(resourceDAO.getResource(resourceId));
 }
@@ -70,9 +67,6 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
 	const { operationType } = req.body;
 
-	console.log(resourceId)
-	console.log(operationType)
-
 	if (!operationType) {
 		res.status(400).json({ error: "No operation has been provided in the body of the request" });
 		return;
@@ -90,7 +84,6 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 	}
 
 	const resourceUser = resourceDAO.getResource(req.user.login);
-	console.log(resourceDAO.getAllResources())
 
 	if (!resourceUser?.position) {
 		res.status(400).json({ error: "User position not found" });

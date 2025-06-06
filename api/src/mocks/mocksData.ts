@@ -1,6 +1,6 @@
-import { GeoResource, Personne, Vitrine } from "../models/georesource.model";
+/*import { GeoResource, Personne, Vitrine } from "../models/georesource.model";
 import Role from "../models/roles.model";
-/*
+
 export const mockGeoResources: GeoResource[] = [
     {
     	id: "vitrine-1",
