@@ -87,6 +87,7 @@ build_spa:
     - mkdir binaries_ # For the artifacts 
   script:
     - cd spa/client
+    - cp $SPA_CONSTANTS_FILE src/constants.ts
     - npm install
     - npm run build
     - cp -r ./dist/* ../../binaries_
