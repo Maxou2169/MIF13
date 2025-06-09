@@ -126,9 +126,9 @@ class NotificationHandler {
     this.send(notifTitle, notifBody);
   }
 
-  static hasCaptured(cv : Personne) {
+  static hasCaptured(cvId : string) {
     const notifTitle = "Voleur capturé!";
-    const notifBody = `Voleur ${cv.id} capturé après avoir touché ${cv.vitrinesTraitees} vitrines.`;
+    const notifBody = `Voleur ${cvId} capturé, bravo à vous!`;
 
     this.send(notifTitle, notifBody)
 
@@ -232,7 +232,7 @@ export default {
           const capturedVoleur = await this.geoDataStore.getVoleur();
           if(capturedVoleur)
           {
-            NotificationHandler.hasCaptured(capturedVoleur)
+            NotificationHandler.hasCaptured(this.geoDataStore.capturedThievesList[-1]);
             if(this.localPlayerStore.localPlayer.role === 'POLICIER')
             {
               this.captureMessage = `Voleur(s) capturé(s) : ${this.geoDataStore.capturedThievesList.join(', ')}`;
