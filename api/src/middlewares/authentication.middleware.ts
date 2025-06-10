@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { CAS_URL } from "../constants";
+import { CAS_URL, ORIGIN } from "../constants";
 import { jwtDecode } from "jwt-decode";
 import Role from "../models/roles.model";
 import User from "../models/user.model";
@@ -48,7 +48,7 @@ const authenticationMiddleware = async (req : Request, res : Response, next : Ne
 		return;
 	}
 
-	const origin = req.headers.origin || "http://localhost";
+	const origin = req.headers.origin || ORIGIN;
 
   	const validationReq = await fetch(`${CAS_URL}/authenticate?` +
     	new URLSearchParams({ jwt: token, origin }));

@@ -69,6 +69,7 @@ build_api:
     - mkdir binaries_ # For the artifacts 
   script:
     - cd api
+    - cp $API_CONSTANTS_FILE src/constants.ts
     - npm i -D
     - npm run build
     - cp -r dist/src/* ../binaries_

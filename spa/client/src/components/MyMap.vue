@@ -135,8 +135,8 @@ class NotificationHandler {
   }
 
   static send(title : string, text : string) {
-    if (Notification.permission == "denied" || Notification.permission == "granted") {
-      this.requestPermission();
+    if (Notification.permission == "denied" || Notification.permission == "default") {
+      setTimeout(this.requestPermission, 2000);
     }
     const options = {
       body: text,

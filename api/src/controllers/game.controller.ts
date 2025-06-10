@@ -5,7 +5,7 @@ import Role from "../models/roles.model";
 import ConfigProvider from "../dao/config.dao";
 import UtilsPositionDAO from "../dao/utilsposition.dao";
 
-const MAX_DISTANCE_METERS = 100;
+const MAX_DISTANCE_METERS = 5;
 
 const resourceDAO = GeoResourceDAO.getInstance();
 const confProvider = ConfigProvider.getInstance();
@@ -65,12 +65,6 @@ export const handleGetRessourcesGeoloc = (req: Request, res: Response) => {
 // Traitement d une vitrine et capture d'un voleur
 export const handleTraitementVitrine = (req : Request, res : Response) => {
 	const { resourceId } = req.params;
-	const { operationType } = req.body;
-
-	if (!operationType) {
-		res.status(400).json({ error: "No operation has been provided in the body of the request" });
-		return;
-	}
 
 	const resource = resourceDAO.getResource(resourceId);
 	if (!resource) {
@@ -143,23 +137,18 @@ export const handleGetVoleur = (req: Request, res: Response) => {
 		return;
 	}
 
-	if (user.role === Role.POLICIER) {
-		const voleurs = resourceDAO.getAllResources().filter(resource => {
-			if (resource.role === Role.VOLEUR) {
-				if (user.position && resource.position && (resource as Personne).capture !== true) {
-					const distance = UtilsPositionDAO.getDistanceInMeters(user.position, resource.position);
-					return distance <= MAX_DISTANCE_METERS;
-				}
-				return false;
+	const voleurs = resourceDAO.getAllResources().filter(resource => {
+		if (resource.role === Role.VOLEUR) {
+			if (user.position && resource.position && (resource as Personne).capture !== true) {
+				const distance = UtilsPositionDAO.getDistanceInMeters(user.position, resource.position);
+				return distance <= MAX_DISTANCE_METERS;
 			}
 			return false;
-		});
+		}
+		return false;
+	});
 
-		res.status(200).json(voleurs);
-		return;
-	}
-
-	res.status(403).json({ error: "User is not a policeman" });
+	res.status(200).json(voleurs);
 };
 
 export const handleCaptureVoleur = (req: Request, res: Response) => {
