@@ -23,6 +23,7 @@ lint_api:
     - npm i -D
     - npm run lint-check
 
+
 test_api:
   stage: test
   image: node
