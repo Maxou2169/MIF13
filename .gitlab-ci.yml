@@ -109,6 +109,7 @@ build_admin:
     - cd admin
     - npm i
     - cat $ADMIN_CONSTANTS_FILE > src/js/constants.js
+    - cat src/js/constants.js
     - npm run build
     - cp -r dist/* ../binaries_
 
