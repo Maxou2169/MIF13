@@ -77,13 +77,13 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 		return;
 	}
 
-	const resourceUser = resourceDAO.getResource(req.user.login);
+	const userIntreactingWithRessource = resourceDAO.getResource(req.user.login) as Personne;
 
-	if (!resourceUser?.position) {
+	if (!userIntreactingWithRessource?.position) {
 		res.status(400).json({ error: "User position not found" });
 		return;
 	}
-	const distance = UtilsPositionDAO.getDistanceInMeters(resource.position, resourceUser.position);
+	const distance = UtilsPositionDAO.getDistanceInMeters(resource.position, userIntreactingWithRessource.position);
 	if (distance > MAX_DISTANCE_METERS) {
 		res.status(403).json({ error: `User too far from resource (${distance.toFixed(2)}m)` });
 		return
@@ -95,11 +95,10 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 			res.status(400).json({ error: "Vitrine has expired" });
 			return;
 		}
-		const newTTL = new Date(vitrine.vitrineTTL.getTime() - 1000 * 10);
-		vitrine.vitrineTTL = newTTL;
+		vitrine.position = undefined;
 		resourceDAO.updateResource(vitrine);
 	} else if (resource.role === Role.VOLEUR) { // Cas Voleur
-		if (resourceUser.role === Role.POLICIER) {
+		if (userIntreactingWithRessource.role === Role.POLICIER) { // Normalement inutilisé mais personne ne me verra enlever de code qui marche à 18h d'une démo
 			const voleur = resource as Personne;
 			voleur.position = undefined;
 			resourceDAO.updateResource(voleur);
@@ -111,6 +110,9 @@ export const handleTraitementVitrine = (req : Request, res : Response) => {
 		res.status(400).json({ error: "GeoResource is not a vitrine or a thief" });
 		return;
 	}
+
+	userIntreactingWithRessource.vitrinesTraitees += 1;
+	resourceDAO.updateResource(userIntreactingWithRessource);
 
 	res.status(204).send();
 }
