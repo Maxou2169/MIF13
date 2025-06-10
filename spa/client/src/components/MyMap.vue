@@ -150,8 +150,6 @@ class NotificationHandler {
         this.requestPermission();
       }
     });
-
-    this.requestPermission();
   }
 }
 
